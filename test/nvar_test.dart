@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nstater/nstater.dart';
 
@@ -107,14 +108,59 @@ void main() {
     test('handles errors in listeners gracefully', () {
       final nVar = NVar<int>(0);
       int safeCallCount = 0;
+      final reportedErrors = <FlutterErrorDetails>[];
+      final previousOnError = FlutterError.onError;
+      FlutterError.onError = reportedErrors.add;
 
-      nVar.addListener((_) => throw Exception('Test error'));
-      nVar.addListener((_) => safeCallCount++);
+      try {
+        nVar.addListener((_) => throw Exception('Test error'));
+        nVar.addListener((_) => safeCallCount++);
 
-      nVar.value = 1;
+        nVar.value = 1;
+      } finally {
+        FlutterError.onError = previousOnError;
+      }
 
       // Second listener should still be called despite first one throwing
       expect(safeCallCount, 1);
+      expect(reportedErrors, hasLength(1));
+      expect(reportedErrors.single.library, 'nstater');
+    });
+
+    test('cannot be changed or subscribed after dispose', () {
+      final nVar = NVar<int>(0)..dispose();
+      int callCount = 0;
+
+      nVar.addListener((_) => callCount++);
+      nVar.value = 1;
+
+      expect(nVar.isDisposed, true);
+      expect(nVar.value, 0);
+      expect(callCount, 0);
+    });
+
+    test('skips a listener removed during notification', () {
+      final nVar = NVar<int>(0);
+      int removedListenerCalls = 0;
+      void removedListener(int _) => removedListenerCalls++;
+
+      nVar.addListener((_) => nVar.removeListener(removedListener));
+      nVar.addListener(removedListener);
+      nVar.value = 1;
+
+      expect(removedListenerCalls, 0);
+    });
+
+    test('stops notification when disposed by a listener', () {
+      final nVar = NVar<int>(0);
+      int laterListenerCalls = 0;
+
+      nVar.addListener((_) => nVar.dispose());
+      nVar.addListener((_) => laterListenerCalls++);
+      nVar.value = 1;
+
+      expect(laterListenerCalls, 0);
+      expect(nVar.isDisposed, true);
     });
   });
 }

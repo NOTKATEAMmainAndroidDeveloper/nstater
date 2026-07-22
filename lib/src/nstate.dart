@@ -1,16 +1,18 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import 'ncontroller.dart';
 
 /// NState — widget that creates a controller and manages its lifecycle
-class NState<T> extends StatelessWidget {
+class NState<C extends NController<C>> extends StatelessWidget {
   /// Method for creating a controller
-  final T Function() create;
+  ///
+  /// This callback is read once when the element is mounted. Use a different
+  /// [key] when a new controller instance is required. Controllers registered
+  /// in a service registry are global and remain owned by that registry.
+  final C Function() create;
 
   /// Widget builder that pass a [controller]
-  final Widget Function(T controller) builder;
+  final Widget Function(C controller) builder;
 
   /// NState — widget that creates a controller and manages its lifecycle
   const NState({required this.create, required this.builder, super.key});
@@ -19,35 +21,35 @@ class NState<T> extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox.shrink();
 
   @override
-  StatelessElement createElement() => _NStateElement<T>(this);
+  StatelessElement createElement() => _NStateElement<C>(this);
 }
 
-class _NStateElement<T> extends StatelessElement {
-  _NStateElement(NState super.widget);
+class _NStateElement<C extends NController<C>> extends StatelessElement {
+  _NStateElement(NState<C> super.widget);
 
-  NState<T> get _widget => widget as NState<T>;
+  NState<C> get _widget => widget as NState<C>;
 
-  late final NController _controller = _widget.create() as NController;
+  late final C _controller = _widget.create();
 
   @override
   void mount(Element? parent, Object? newSlot) {
     _controller.beforeMount();
-    super.mount(parent, newSlot);
     _controller.onInit();
     _controller.addListener(_listener);
+    super.mount(parent, newSlot);
 
-    scheduleMicrotask(() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _controller.onReady();
     });
   }
 
   @override
-  Widget build() => _widget.builder(_controller as T);
+  Widget build() => _widget.builder(_controller);
 
   @override
   void unmount() {
     _controller.removeListener(_listener);
-    _controller.dispose();
+    if (!_controller.isGlobal) _controller.dispose();
     super.unmount();
   }
 

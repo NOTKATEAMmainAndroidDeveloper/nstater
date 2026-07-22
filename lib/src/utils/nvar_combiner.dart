@@ -1,15 +1,15 @@
-import 'package:nstater/nstater.dart' show NVar;
+import '../nvar.dart';
 
 /// Universal combiner for any count NVar
 class NVarCombiner<R> extends NVar<R> {
-  final List<NVar> _sources;
+  final List<NVar<dynamic>> _sources;
   final R Function() _combiner;
 
   /// Universal combiner for any count NVar
-  NVarCombiner(List<NVar> sources, R Function() combiner)
-    : _sources = sources,
+  NVarCombiner(Iterable<NVar<dynamic>> sources, R Function() combiner, {bool Function(R oldValue, R newValue)? isEqual})
+    : _sources = List<NVar<dynamic>>.unmodifiable(sources),
       _combiner = combiner,
-      super(combiner()) {
+      super(combiner(), isEqual: isEqual) {
     for (final source in _sources) {
       source.addListener(_onUpdate);
     }

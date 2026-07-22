@@ -10,7 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
-  nstater: 0.0.2
+  nstater:
+    path: ../
 
 dev_dependencies:
   flutter_test:

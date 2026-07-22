@@ -92,11 +92,9 @@ void main() {
       final password = NVar<String>('123456');
       final acceptTerms = NVar<bool>(true);
 
-      final isFormValid = NVarCombiner([
-        email,
-        password,
-        acceptTerms,
-      ], () => email.value.contains('@') && password.value.length >= 6 && acceptTerms.value);
+      final isFormValid = NVarCombiner([email, password, acceptTerms], () {
+        return email.value.contains('@') && password.value.length >= 6 && acceptTerms.value;
+      });
 
       expect(isFormValid.value, true);
 
@@ -289,11 +287,9 @@ void main() {
       final price = NVar<double>(99.99);
       final inStock = NVar<bool>(true);
 
-      final productInfo = NVarCombiner([
-        name,
-        price,
-        inStock,
-      ], () => '${name.value}: \$${price.value} ${inStock.value ? "In Stock" : "Out of Stock"}');
+      final productInfo = NVarCombiner([name, price, inStock], () {
+        return '${name.value}: \$${price.value} ${inStock.value ? "In Stock" : "Out of Stock"}';
+      });
 
       expect(productInfo.value, 'Product: \$99.99 In Stock');
 
@@ -335,6 +331,47 @@ void main() {
       sum.dispose();
       a.dispose();
       b.dispose();
+    });
+
+    test('takes an immutable snapshot of its sources', () {
+      final a = NVar<int>(1);
+      final b = NVar<int>(2);
+      final sources = <NVar<dynamic>>[a];
+      final sum = NVarCombiner(sources, () => a.value + b.value);
+
+      sources
+        ..clear()
+        ..add(b);
+
+      b.value = 5;
+      expect(sum.value, 3);
+
+      a.value = 2;
+      expect(sum.value, 7);
+
+      sum.dispose();
+      a.dispose();
+      b.dispose();
+    });
+
+    test('supports custom result equality', () {
+      final source = NVar<int>(1);
+      final parity = NVarCombiner(
+        [source],
+        () => source.value.isEven,
+        isEqual: (oldValue, newValue) => oldValue == newValue,
+      );
+      int callCount = 0;
+      parity.addListener((_) => callCount++);
+
+      source.value = 3;
+      source.value = 4;
+
+      expect(callCount, 1);
+      expect(parity.value, true);
+
+      parity.dispose();
+      source.dispose();
     });
   });
 }

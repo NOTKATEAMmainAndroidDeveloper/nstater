@@ -138,5 +138,65 @@ void main() {
       await tester.pump();
       expect(find.text('20'), findsOneWidget);
     });
+
+    testWidgets('supports enabling shouldRebuild for the same NVar', (tester) async {
+      final nvar = NVar<int>(1);
+      final usePredicate = ValueNotifier<bool>(false);
+      final comparisons = <(int, int)>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ValueListenableBuilder<bool>(
+            valueListenable: usePredicate,
+            builder:
+                (context, enabled, _) => NField<int>(
+                  data: nvar,
+                  shouldRebuild:
+                      enabled
+                          ? (previous, current) {
+                            comparisons.add((previous, current));
+                            return true;
+                          }
+                          : null,
+                  builder: (value) => Text('$value'),
+                ),
+          ),
+        ),
+      );
+
+      usePredicate.value = true;
+      await tester.pump();
+      nvar.value = 2;
+      await tester.pump();
+
+      expect(find.text('2'), findsOneWidget);
+      expect(comparisons, [(1, 2)]);
+    });
+
+    testWidgets('compares with the last rendered value after a skipped update', (tester) async {
+      final nvar = NVar<int>(1);
+      final comparisons = <(int, int)>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NField<int>(
+            data: nvar,
+            shouldRebuild: (previous, current) {
+              comparisons.add((previous, current));
+              return current.isEven;
+            },
+            builder: (value) => Text('$value'),
+          ),
+        ),
+      );
+
+      nvar.value = 3;
+      await tester.pump();
+      nvar.value = 4;
+      await tester.pump();
+
+      expect(comparisons, [(1, 3), (1, 4)]);
+      expect(find.text('4'), findsOneWidget);
+    });
   });
 }

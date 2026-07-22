@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nstater/nstater.dart';
 
@@ -104,12 +105,21 @@ void main() {
     test('handles errors in listeners gracefully', () {
       final controller = TestController();
       int safeCallCount = 0;
+      final reportedErrors = <FlutterErrorDetails>[];
+      final previousOnError = FlutterError.onError;
+      FlutterError.onError = reportedErrors.add;
 
-      controller.addListener(() => throw Exception('Test error'));
-      controller.addListener(() => safeCallCount++);
-      controller.callUpdate();
+      try {
+        controller.addListener(() => throw Exception('Test error'));
+        controller.addListener(() => safeCallCount++);
+        controller.callUpdate();
+      } finally {
+        FlutterError.onError = previousOnError;
+      }
 
       expect(safeCallCount, 1);
+      expect(reportedErrors, hasLength(1));
+      expect(reportedErrors.single.library, 'nstater');
     });
 
     test('cannot update after dispose', () {
@@ -164,6 +174,41 @@ void main() {
       controller.dispose();
       // Should print warning but not throw
       expect(() => controller.dispose(), returnsNormally);
+    });
+
+    test('cannot add listeners after dispose', () {
+      final controller = TestController()..dispose();
+      int callCount = 0;
+
+      controller.addListener(() => callCount++);
+      controller.callUpdate();
+
+      expect(controller.isDisposed, true);
+      expect(callCount, 0);
+    });
+
+    test('skips a listener removed during notification', () {
+      final controller = TestController();
+      int removedListenerCalls = 0;
+      void removedListener() => removedListenerCalls++;
+
+      controller.addListener(() => controller.removeListener(removedListener));
+      controller.addListener(removedListener);
+      controller.callUpdate();
+
+      expect(removedListenerCalls, 0);
+    });
+
+    test('stops notification when disposed by a listener', () {
+      final controller = TestController();
+      int laterListenerCalls = 0;
+
+      controller.addListener(controller.dispose);
+      controller.addListener(() => laterListenerCalls++);
+      controller.callUpdate();
+
+      expect(laterListenerCalls, 0);
+      expect(controller.isDisposed, true);
     });
   });
 }

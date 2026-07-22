@@ -1,12 +1,24 @@
 import 'package:flutter/foundation.dart';
 
+import 'n_disposable.dart';
+import 'n_service.dart';
+
 /// Base controller
-abstract class NController<T> {
+abstract class NController<T extends NController<T>> with NService implements NDisposable {
   final List<void Function()> _listeners = [];
   bool _disposed = false;
 
+  /// Whether this controller has already been disposed.
+  bool get isDisposed => _disposed;
+
   /// Subscribe to changes with [listener]
   void addListener(void Function() listener) {
+    if (_disposed) {
+      _disposedWarning('Can\'t add a listener to a disposed controller');
+
+      return;
+    }
+
     if (!_listeners.contains(listener)) _listeners.add(listener);
   }
 
@@ -22,11 +34,21 @@ abstract class NController<T> {
     }
 
     final snapshot = List<void Function()>.from(_listeners);
-    for (final l in snapshot) {
+    for (final listener in snapshot) {
+      if (_disposed) break;
+      if (!_listeners.contains(listener)) continue;
+
       try {
-        l();
-      } catch (ex, stack) {
-        debugPrint('NController error: $ex\n$stack');
+        listener();
+      } catch (error, stackTrace) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stackTrace,
+            library: 'nstater',
+            context: ErrorDescription('while notifying listeners of $runtimeType'),
+          ),
+        );
       }
     }
   }
@@ -51,6 +73,7 @@ abstract class NController<T> {
   void onReady() {}
 
   /// Call on widget dispose
+  @override
   @mustCallSuper
   void dispose() {
     if (_disposed) {

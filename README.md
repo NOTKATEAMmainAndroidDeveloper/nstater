@@ -2,7 +2,7 @@
 [![pub points](https://img.shields.io/pub/points/nstater)](https://pub.dev/packages/nstater)
 [![likes](https://img.shields.io/pub/likes/nstater)](https://pub.dev/packages/nstater)
 
-# NStater — lightweight state management with zero dependencies
+# NStater — lightweight state management with zero third-party dependencies
 
 **NStater** is a minimal and fast way to manage state in Flutter. You control the lifecycle of controllers and reactive values yourself, using your own types and subscriptions.
 
@@ -12,10 +12,11 @@
 - **NField** — a widget that listens to an `NVar` and rebuilds only when the value actually changes
 - **NController** — a base state controller class
 - **NState** —  widget that creates a controller and manages its lifecycle
+- **N.services** — a service locator for application-owned dependencies
 
 ---
 
-## 📦📦 Another Features
+## ✨ Additional Features
 
 - **Custom equality** — control when values are considered equal to optimize rebuilds
 - **Selective rebuilds** — rebuild only when specific parts of state change
@@ -26,14 +27,76 @@
 
 ## 🔍 Quick API
 
+### `N.services`
+
+Register and retrieve application-owned services without factories:
+
+```dart
+await N.services.register<ApiClient>(
+  ApiClient(),
+  dispose: (client) => client.close(),
+);
+
+await N.services.registerAsync<Database>(
+  Database.open,
+  dispose: (database) => database.close(),
+);
+
+final api = N.services.get<ApiClient>();
+final database = await N.services.getAsync<Database>();
+```
+
+The combination of service type and optional `name` identifies a registration:
+
+```dart
+await N.services.register<ApiClient>(
+  ProductionApiClient(),
+  name: 'production',
+);
+
+final api = N.services.get<ApiClient>(name: 'production');
+```
+
+Registering the same type and name again is a normal replacement operation. The
+old service is disposed, the new one is installed, and a replacement event is
+emitted:
+
+```dart
+N.services.events.listen((event) {
+  print('${event.type}: ${event.serviceType} (${event.name})');
+});
+
+await N.services.register<ApiClient>(newClient);
+```
+
+Services using the `NService` mixin are marked with `isGlobal = true` when they
+are registered. `NController` includes this contract automatically. Services
+implementing `NDisposable` are also disposed automatically; other services can
+provide a synchronous or asynchronous `dispose` callback. Registry events
+contain only type and name metadata, and service instances are never written to
+the diagnostic log.
+
+```dart
+final api = N.services.tryGet<ApiClient>();
+final registered = N.services.isRegistered<ApiClient>();
+
+await N.services.unregister<ApiClient>();
+await N.services.reset();
+```
+
+During asynchronous replacement, synchronous `get<T>()` continues returning the
+old ready service. `getAsync<T>()` waits for the pending replacement. If no old
+instance exists yet, `get<T>()` throws a `StateError` with guidance to use
+`getAsync<T>()`.
+
 ### `NVar<T>`
 Reactive value with subscribe / unsubscribe:
 
 ```dart
 final n = NVar<int>(0);
 n.addListener((v) => print('new value: $v'));
-// new value: 0
 n.value = 42;
+// new value: 42
 print(n.value);
 // 42
 ```
@@ -92,14 +155,16 @@ class CounterController extends NController<CounterController> {
 
   @override
   void onInit() {
-    // Called when widget is created
+    // Called before the first widget build
     print('Controller initialized');
+    super.onInit();
   }
 
   @override
   void onReady() {
-    // Called after first build
+    // Called after the first frame
     print('Controller ready');
+    super.onReady();
   }
 
   @override
@@ -111,7 +176,7 @@ class CounterController extends NController<CounterController> {
   
   @override
   void beforeMount() {
-    // Call before widget mount, its called before [onInit]
+    // Called before onInit
     print('Controller before mount');
     super.beforeMount();
   }
@@ -119,7 +184,7 @@ class CounterController extends NController<CounterController> {
 ```
 
 
-### `NState<C extends NController>`
+### `NState<C extends NController<C>>`
 Builds UI based on a controller and automatically creates and disposes it:
 
 ```dart
@@ -137,6 +202,23 @@ NState<CounterController>(
 );
 ```
 
+The controller is created once for the lifetime of the `NState` element. Use a
+different widget key when a new controller instance is required.
+
+`NState` can also use a controller owned by `N.services`:
+
+```dart
+NState<AuthController>(
+  create: N.services.get<AuthController>,
+  builder: (controller) => AccountScreen(controller: controller),
+);
+```
+
+The registry sets `controller.isGlobal` to true. `NState` still subscribes and
+runs its widget lifecycle callbacks, but it never disposes a global controller.
+Only its external owner can destroy it through `N.services.unregister`, service
+replacement, or `N.services.reset()`.
+
 ### `NVarCombiner<R>`
 Combine multiple `NVar` sources into a single computed value that automatically updates when any source changes:
 
@@ -147,7 +229,7 @@ final lastName = NVar<String>('Doe');
 // Combine two sources
 final fullName = NVarCombiner(
   [firstName, lastName],
-      () => '${firstName.value} ${lastName.value}',
+  () => '${firstName.value} ${lastName.value}',
 );
 
 print(fullName.value); // John Doe
@@ -164,10 +246,10 @@ final password = NVar<String>('');
 final acceptTerms = NVar<bool>(false);
 
 final isFormValid = NVarCombiner(
-  [email, password, acceptTerms], () => 
-        email.value.contains('@') && 
-        password.value.length >= 6 
-        && acceptTerms.value,
+  [email, password, acceptTerms],
+  () => email.value.contains('@') &&
+      password.value.length >= 6 &&
+      acceptTerms.value,
 );
 
 // Use in UI
@@ -194,13 +276,22 @@ NField<bool>(
 ## 📚 Lifecycle Methods
 
 ### NController
-- `beforeMount()` — called before widget mount
-- `onInit()` — called when widget is created (analog of `initState`)
-- `onReady()` — called after first build is complete
+- `beforeMount()` — called before controller initialization
+- `onInit()` — called before the first widget build
+- `onReady()` — called after the first frame is complete
 - `dispose()` — called when widget is removed from tree
 
 ### NVar / NVarCombiner
 - `dispose()` — unsubscribe from all listeners and clean up resources
+
+Disposal is terminal. After `dispose()`, new listeners and value updates are
+ignored. Listener exceptions are reported through Flutter's error reporting
+pipeline without preventing the remaining active listeners from running.
+
+Use `isDisposed` when owner code needs to check whether an `NVar` or
+`NController` is still active. `NVarCombiner` follows the same terminal
+disposal contract and also accepts an optional `isEqual` callback for computed
+result equality.
 
 ---
 
