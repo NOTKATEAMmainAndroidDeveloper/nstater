@@ -134,11 +134,10 @@ packages:
   nstater:
     dependency: "direct main"
     description:
-      name: nstater
-      sha256: "4408e4c81261858d0c4f8b028fd26f9c17e2ab08647a6b4f39d32d0267a48667"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.0.2"
+      path: ".."
+      relative: true
+    source: path
+    version: "0.1.0"
   path:
     dependency: transitive
     description:

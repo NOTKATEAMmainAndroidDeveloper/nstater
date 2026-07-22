@@ -26,7 +26,7 @@ class NField<T> extends StatelessWidget {
 }
 
 class _NFieldElement<T> extends StatelessElement {
-  T? _previousValue;
+  late T _previousValue;
 
   _NFieldElement(NField<T> super.widget);
 
@@ -34,19 +34,23 @@ class _NFieldElement<T> extends StatelessElement {
 
   @override
   void mount(Element? parent, Object? newSlot) {
+    _previousValue = _widget.data.value;
     super.mount(parent, newSlot);
-    if (_widget.shouldRebuild != null) _previousValue = _widget.data.value;
     _widget.data.addListener(_listener);
   }
 
   @override
   void update(StatelessWidget newWidget) {
     final oldWidget = _widget;
+
+    if (oldWidget.data != (newWidget as NField<T>).data) {
+      oldWidget.data.removeListener(_listener);
+    }
+
     super.update(newWidget);
+    _previousValue = _widget.data.value;
 
     if (oldWidget.data != _widget.data) {
-      oldWidget.data.removeListener(_listener);
-      if (_widget.shouldRebuild != null) _previousValue = _widget.data.value;
       _widget.data.addListener(_listener);
     }
   }
@@ -61,18 +65,11 @@ class _NFieldElement<T> extends StatelessElement {
   void _listener(T newValue) {
     if (!mounted) return;
 
-    assert(
-      _widget.shouldRebuild == null || _previousValue != null,
-      'Internal error: _previousValue not initialized. '
-      'This usually happens during hot reload. '
-      'Please restart the app (not hot reload).',
-    );
-
-    final shouldUpdate = _widget.shouldRebuild?.call(_previousValue as T, newValue) ?? true;
+    final shouldUpdate = _widget.shouldRebuild?.call(_previousValue, newValue) ?? true;
 
     if (!shouldUpdate) return;
 
-    if (_widget.shouldRebuild != null) _previousValue = newValue;
+    _previousValue = newValue;
     markNeedsBuild();
   }
 }

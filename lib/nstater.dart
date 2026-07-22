@@ -1,5 +1,9 @@
+export 'src/n.dart';
+export 'src/n_disposable.dart';
+export 'src/n_service.dart';
 export 'src/ncontroller.dart';
 export 'src/nfield.dart';
 export 'src/nstate.dart';
 export 'src/nvar.dart';
+export 'src/services/n_services.dart';
 export 'src/utils/nvar_combiner.dart';

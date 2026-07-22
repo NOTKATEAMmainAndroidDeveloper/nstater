@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nstater/ncontroller.dart';
-import 'package:nstater/nfield.dart';
-import 'package:nstater/nstate.dart';
-import 'package:nstater/nvar.dart';
+import 'package:nstater/nstater.dart';
 
 void main() {
   runApp(MaterialApp(title: 'Flutter Demo', home: const MyHomePage()));

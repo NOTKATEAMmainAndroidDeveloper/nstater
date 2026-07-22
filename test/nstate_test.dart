@@ -39,6 +39,33 @@ class CounterController extends NController<CounterController> {
   }
 }
 
+class OrderedLifecycleController extends NController<OrderedLifecycleController> {
+  OrderedLifecycleController(this.events);
+
+  final List<String> events;
+  int value = 0;
+
+  @override
+  void beforeMount() {
+    events.add('beforeMount');
+    super.beforeMount();
+  }
+
+  @override
+  void onInit() {
+    events.add('onInit');
+    value = 42;
+    update();
+    super.onInit();
+  }
+
+  @override
+  void onReady() {
+    events.add('onReady');
+    super.onReady();
+  }
+}
+
 void main() {
   group('NState', () {
     testWidgets('creates and provides controller', (tester) async {
@@ -153,6 +180,47 @@ void main() {
       await tester.pump();
 
       expect(buildCount, 0);
+    });
+
+    testWidgets('initializes controller before the first build', (tester) async {
+      final events = <String>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NState<OrderedLifecycleController>(
+            create: () => OrderedLifecycleController(events),
+            builder: (controller) {
+              events.add('build');
+              return Text('${controller.value}');
+            },
+          ),
+        ),
+      );
+
+      expect(find.text('42'), findsOneWidget);
+      expect(events, ['beforeMount', 'onInit', 'build', 'onReady']);
+    });
+
+    testWidgets('does not dispose a controller owned by a service registry', (tester) async {
+      final services = NServices();
+      final controller = CounterController();
+      await services.register<CounterController>(controller);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NState<CounterController>(
+            create: services.get<CounterController>,
+            builder: (value) => Text('${value.count}'),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      expect(controller.isGlobal, true);
+      expect(controller.disposed, false);
+
+      await services.unregister<CounterController>();
+      expect(controller.disposed, true);
     });
   });
 }
