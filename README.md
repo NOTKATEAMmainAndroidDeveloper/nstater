@@ -22,7 +22,7 @@
 Requires Flutter 3.41.0 or later and Dart 3.11.0 or later within Dart 3.
 
 ```sh
-flutter pub add nstater:^1.0.0
+flutter pub add nstater:^1.0.1
 ```
 
 ---
