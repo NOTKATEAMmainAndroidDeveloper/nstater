@@ -1,13 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nstater/nstater.dart';
+
+import 'test_app.dart';
 
 void main() {
   group('NField', () {
     testWidgets('renders initial value', (tester) async {
       final nvar = NVar<int>(42);
 
-      await tester.pumpWidget(MaterialApp(home: NField<int>(data: nvar, builder: (value) => Text('$value'))));
+      await tester.pumpWidget(TestApp(home: NField<int>(data: nvar, builder: (value) => Text('$value'))));
 
       expect(find.text('42'), findsOneWidget);
     });
@@ -15,7 +17,7 @@ void main() {
     testWidgets('rebuilds when value changes', (tester) async {
       final nvar = NVar<int>(0);
 
-      await tester.pumpWidget(MaterialApp(home: NField<int>(data: nvar, builder: (value) => Text('$value'))));
+      await tester.pumpWidget(TestApp(home: NField<int>(data: nvar, builder: (value) => Text('$value'))));
 
       expect(find.text('0'), findsOneWidget);
 
@@ -30,7 +32,7 @@ void main() {
       int buildCount = 0;
 
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: NField<int>(
             data: nvar,
             builder: (value) {
@@ -53,7 +55,7 @@ void main() {
       int buildCount = 0;
 
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: NField<String>(
             data: nvar,
             shouldRebuild: (prev, curr) => prev.length != curr.length,
@@ -83,7 +85,7 @@ void main() {
       int buildCount = 0;
 
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: NField<int>(
             data: nvar,
             builder: (value) {
@@ -97,7 +99,7 @@ void main() {
       buildCount = 0;
 
       // Remove widget
-      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.pumpWidget(TestApp(home: const SizedBox()));
 
       // Change value should not trigger build
       nvar.value = 42;
@@ -112,7 +114,7 @@ void main() {
       final currentNVar = ValueNotifier<NVar<int>>(nvar1);
 
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: ValueListenableBuilder<NVar<int>>(
             valueListenable: currentNVar,
             builder: (context, nvar, _) => NField<int>(data: nvar, builder: (value) => Text('$value')),
@@ -145,7 +147,7 @@ void main() {
       final comparisons = <(int, int)>[];
 
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: ValueListenableBuilder<bool>(
             valueListenable: usePredicate,
             builder:
@@ -178,7 +180,7 @@ void main() {
       final comparisons = <(int, int)>[];
 
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: NField<int>(
             data: nvar,
             shouldRebuild: (previous, current) {

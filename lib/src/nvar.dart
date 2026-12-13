@@ -27,6 +27,7 @@ class NVar<T> implements NDisposable {
   set value(T newValue) {
     if (_disposed) {
       _disposedWarning('Can\'t change the value of a disposed NVar');
+
       return;
     }
 
@@ -57,6 +58,7 @@ class NVar<T> implements NDisposable {
   void addListener(void Function(T newValue) listener) {
     if (_disposed) {
       _disposedWarning('Can\'t add a listener to a disposed NVar');
+
       return;
     }
 

@@ -4,7 +4,7 @@ import 'n_disposable.dart';
 import 'n_service.dart';
 
 /// Base controller
-abstract class NController<T extends NController<T>> with NService implements NDisposable {
+abstract class NController<T extends NController<T>> with NServiceMixin implements NDisposable {
   final List<void Function()> _listeners = [];
   bool _disposed = false;
 
@@ -30,6 +30,7 @@ abstract class NController<T extends NController<T>> with NService implements ND
   void update() {
     if (_disposed) {
       _disposedWarning('Can\'t update disposed controller');
+
       return;
     }
 
@@ -57,6 +58,7 @@ abstract class NController<T extends NController<T>> with NService implements ND
   void setAndUpdate(void Function() mutate) {
     if (_disposed) {
       _disposedWarning('Can\'t update disposed controller');
+
       return;
     }
 
@@ -78,6 +80,7 @@ abstract class NController<T extends NController<T>> with NService implements ND
   void dispose() {
     if (_disposed) {
       _disposedWarning('NController already disposed');
+
       return;
     }
 

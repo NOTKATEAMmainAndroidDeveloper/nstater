@@ -13,6 +13,17 @@
 - **NController** — a base state controller class
 - **NState** —  widget that creates a controller and manages its lifecycle
 - **N.services** — a service locator for application-owned dependencies
+- **N.navigation** — navigation without passing `BuildContext`
+- **Ticker mixins** — use `AnimationController` directly in controllers
+- **NLogger** — write diagnostics and colored messages to the debug console
+
+## Installation
+
+Requires Flutter 3.41.0 or later and Dart 3.11.0 or later within Dart 3.
+
+```sh
+flutter pub add nstater:^1.0.0
+```
 
 ---
 
@@ -26,6 +37,116 @@
 ---
 
 ## 🔍 Quick API
+
+### `N.context`
+
+Attach the application context builder once at the application root:
+
+```dart
+MaterialApp(
+  builder: N.contextBuilder,
+  navigatorKey: N.navigation.navigatorKey,
+  home: const HomePage(),
+);
+```
+
+`N.context` is then available during the first build of route contents and can
+read application-level inherited widgets such as `Localizations` and
+`MediaQuery`. `N.isContextReady` reports whether that subtree is mounted. A
+Flutter `BuildContext` cannot exist before `runApp` mounts the widget tree.
+
+### `N.navigation`
+
+Attach the global navigator key once at the application root:
+
+```dart
+MaterialApp(
+  navigatorKey: N.navigation.navigatorKey,
+  home: const HomePage(),
+);
+```
+
+Navigation is then available without a `BuildContext`:
+
+```dart
+final result = await N.navigation.to<String>(
+  () => const DetailsPage(),
+);
+
+N.navigation.back('saved');
+
+await N.navigation.off<void, void>(
+  () => const LoginPage(),
+  animation: NRouteAnimation.fade,
+  duration: const Duration(milliseconds: 600),
+);
+
+await N.navigation.offAll<void>(
+  () => const HomePage(),
+  animation: NRouteAnimation.slideFromRight,
+);
+```
+
+`to`, `off`, and `offAll` use `PageRouteBuilder`. The available presets are
+`none`, `fade`, `fadeScale`, `scale`, `slideFromRight`, `slideFromLeft`,
+`slideFromBottom`, and `slideFromTop`. `fade` is used by default.
+Pass `duration` to override both the forward and reverse duration of any preset
+for a particular navigation call.
+
+Use `NRouteAnimation.custom` to compose fade, scale, and slide values:
+
+```dart
+await N.navigation.off<void, void>(
+  () => const SplashScreen(),
+  animation: const NRouteAnimation.custom(
+    duration: Duration(milliseconds: 600),
+    reverseDuration: Duration(milliseconds: 400),
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
+    opacityBegin: 0,
+    scaleBegin: 0.92,
+    offsetBegin: Offset(0, 0.08),
+  ),
+);
+```
+
+For complete control, pass a Flutter `RouteTransitionsBuilder`:
+
+```dart
+await N.navigation.to<void>(
+  () => const DetailsPage(),
+  animation: NRouteAnimation.custom(
+    duration: const Duration(milliseconds: 500),
+    transitionsBuilder: (_, animation, secondaryAnimation, child) {
+      return RotationTransition(turns: animation, child: child);
+    },
+  ),
+);
+```
+
+Named routes keep the transition configured by `MaterialApp`. Arbitrary Flutter
+routes are supported as well:
+
+```dart
+await N.navigation.toNamed<void>('/profile', arguments: userId);
+await N.navigation.offNamed<void, void>('/login');
+await N.navigation.offAllNamed<void>('/home');
+
+await N.navigation.toRoute<void>(
+  PageRouteBuilder<void>(
+    pageBuilder: (_, animation, secondaryAnimation) => const DetailsPage(),
+  ),
+);
+```
+
+`N.navigation.isReady` indicates whether the navigator has been mounted, and
+`N.navigation.context` exposes its current context when integration with a
+Flutter API requires one. Calling a navigation operation before attaching the
+key throws a descriptive `StateError`.
+
+For a nested navigator, attach the key returned by
+`N.navigation.navigatorAdditionalKey('settings')` to its `Navigator`. Pass
+`key: 'settings'` to navigation calls targeting that navigator.
 
 ### `N.services`
 
@@ -69,7 +190,7 @@ N.services.events.listen((event) {
 await N.services.register<ApiClient>(newClient);
 ```
 
-Services using the `NService` mixin are marked with `isGlobal = true` when they
+Services using the `NServiceMixin` mixin are marked with `isGlobal = true` when they
 are registered. `NController` includes this contract automatically. Services
 implementing `NDisposable` are also disposed automatically; other services can
 provide a synchronous or asynchronous `dispose` callback. Registry events
@@ -88,6 +209,25 @@ During asynchronous replacement, synchronous `get<T>()` continues returning the
 old ready service. `getAsync<T>()` waits for the pending replacement. If no old
 instance exists yet, `get<T>()` throws a `StateError` with guidance to use
 `getAsync<T>()`.
+
+### `NLogger`
+
+Use `NLoggerMixin` in a controller or service to call `logger()`, or create a
+`const NLogger()` directly. Pass a Flutter `Color` to color the console output
+when the console supports ANSI colors.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:nstater/nstater.dart';
+
+Future<void> logReady() async {
+  const logger = NLogger();
+  await logger.log('Service ready', color: const Color(0xFF40C4FF));
+}
+```
+
+Use `logger.critical(obj: this, error: error.toString(), trace: stackTrace)`
+to log an error with the object's runtime type.
 
 ### `NVar<T>`
 Reactive value with subscribe / unsubscribe:
@@ -182,6 +322,62 @@ class CounterController extends NController<CounterController> {
   }
 }
 ```
+
+#### Animation controllers
+
+Use `NSingleTickerProviderMixin` when a controller owns one active
+`AnimationController`:
+
+```dart
+class MenuController extends NController<MenuController>
+    with NSingleTickerProviderMixin<MenuController> {
+  late final AnimationController animation;
+
+  @override
+  void onInit() {
+    animation = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    super.onInit();
+  }
+
+  @override
+  void dispose() {
+    animation.dispose();
+    super.dispose();
+  }
+}
+```
+
+Use `NTickerProviderMixin` instead when the controller owns multiple active
+animation controllers:
+
+```dart
+class PageController extends NController<PageController>
+    with NTickerProviderMixin<PageController> {
+  late final AnimationController header;
+  late final AnimationController content;
+
+  @override
+  void onInit() {
+    header = AnimationController(vsync: this);
+    content = AnimationController(vsync: this);
+    super.onInit();
+  }
+
+  @override
+  void dispose() {
+    header.dispose();
+    content.dispose();
+    super.dispose();
+  }
+}
+```
+
+Always dispose animation controllers before calling `super.dispose()`. The
+mixins also clean up any remaining tickers defensively and automatically mute
+them when the surrounding `TickerMode` is disabled.
 
 
 ### `NState<C extends NController<C>>`

@@ -1,3 +1,29 @@
+## 1.0.0
+
+### Breaking changes
+
+- Require Flutter 3.41.0 and Dart 3.11.0 or later.
+- Rename the service ownership mixin from `NService` to `NServiceMixin`.
+
+### Added
+
+- Add context-free navigation through `N.navigation`, including named routes,
+  nested navigators, arbitrary routes, replacements, and stack clearing.
+- Add configurable transitions through `NRouteAnimation`.
+- Add `N.context`, `N.isContextReady`, and `N.contextBuilder` for accessing the
+  application context below inherited widgets.
+- Add `NSingleTickerProviderMixin` and `NTickerProviderMixin` for controller
+  animations that follow `TickerMode` and are cleaned up on disposal.
+- Add `NLogger` and `NLoggerMixin` for console logging with optional Flutter colors.
+
+### Documentation
+
+- Document nested navigation, colored logging, and derived state with `NVarCombiner`.
+
+### Fixed
+
+- Observe ticker mode through `TickerMode.getValuesNotifier`.
+
 ## 0.1.0
 
 ### Breaking changes

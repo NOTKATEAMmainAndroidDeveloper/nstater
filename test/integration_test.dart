@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nstater/nstater.dart';
+
+import 'test_app.dart';
 
 class TodoController extends NController<TodoController> {
   final todos = NVar<List<String>>([]);
@@ -26,21 +28,19 @@ void main() {
   group('NStater Integration Tests', () {
     testWidgets('complete todo app workflow', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: NState<TodoController>(
-              create: () => TodoController(),
-              builder:
-                  (controller) => Column(
-                    children: [
-                      ElevatedButton(
-                        onPressed: () => controller.addTodo('Task ${controller.todos.value.length + 1}'),
-                        child: const Text('Add'),
-                      ),
-                      NField<List<String>>(data: controller.todos, builder: (todos) => Text('Count: ${todos.length}')),
-                    ],
-                  ),
-            ),
+        TestApp(
+          home: NState<TodoController>(
+            create: () => TodoController(),
+            builder:
+                (controller) => Column(
+                  children: [
+                    GestureDetector(
+                      onTap: () => controller.addTodo('Task ${controller.todos.value.length + 1}'),
+                      child: const Text('Add'),
+                    ),
+                    NField<List<String>>(data: controller.todos, builder: (todos) => Text('Count: ${todos.length}')),
+                  ],
+                ),
           ),
         ),
       );

@@ -1,8 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:nstater/nstater.dart';
 
 void main() {
-  runApp(MaterialApp(title: 'Flutter Demo', home: const MyHomePage()));
+  runApp(
+    WidgetsApp(
+      title: 'NStater Example',
+      color: const Color(0xFFF6F4FA),
+      builder: (_, _) => const MyHomePage(),
+    ),
+  );
 }
 
 class MyHomePage extends StatelessWidget {
@@ -10,69 +16,83 @@ class MyHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NState(
-      create: () => ExampleController(),
-      builder:
-          (ExampleController ctl) => Scaffold(
-            appBar: AppBar(
-              backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-              title: Text('NStater Example'),
-            ),
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  const Text('You have pushed the button this many times:'),
-                  NField(
-                    data: ctl.counter,
-                    builder:
-                        (data) => Text(
-                          '$data',
-                          style: Theme.of(context).textTheme.headlineMedium,
-                        ),
-                  ),
-                  SizedBox(height: 16),
-                  const Text(
-                    'You have pushed the button this many times after update:',
-                  ),
-                  Text(
-                    '${ctl.counter.value}',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                ],
+    return ColoredBox(
+      color: const Color(0xFFF6F4FA),
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: DefaultTextStyle(
+              style: const TextStyle(color: Color(0xFF211B2C), fontSize: 16),
+              textAlign: TextAlign.center,
+              child: NState<ExampleController>(
+                create: ExampleController.new,
+                builder: (ctl) => Column(
+                  children: [
+                    const Text('NStater Example', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 24),
+                    const Text('Reactive counter'),
+                    NField(data: ctl.counter, builder: (value) => Text('$value')),
+                    const SizedBox(height: 16),
+                    const Text('Counter after controller update'),
+                    Text('${ctl.counter.value}'),
+                    const SizedBox(height: 24),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [
+                        _ExampleButton(label: 'Increment', onTap: ctl.increment),
+                        _ExampleButton(label: 'Update', onTap: ctl.updateCtl),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-            floatingActionButton: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FloatingActionButton(
-                  onPressed: ctl.increment,
-                  tooltip: 'Increment',
-                  child: const Icon(Icons.add),
-                ),
-                SizedBox(width: 16),
-                FloatingActionButton(
-                  onPressed: ctl.updateCtl,
-                  tooltip: 'Update',
-                  child: const Icon(Icons.update),
-                ),
-              ],
-            ),
           ),
+        ),
+      ),
     );
   }
 }
 
-class ExampleController extends NController<ExampleController> {
-  NVar<int> counter = NVar(0);
+class _ExampleButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
 
-  /// this method increment [counter] and rebuild NField widget where [counter] is used
+  const _ExampleButton({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: GestureDetector(
+      onTap: onTap,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFFE7DDF8),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14), child: Text(label)),
+      ),
+    ),
+  );
+}
+
+class ExampleController extends NController<ExampleController> {
+  final NVar<int> counter = NVar(0);
+
   void increment() {
     counter.value++;
   }
 
-  /// this method rebuild child widget
   void updateCtl() {
     update();
+  }
+
+  @override
+  void dispose() {
+    counter.dispose();
+    super.dispose();
   }
 }

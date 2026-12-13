@@ -1,11 +1,11 @@
 name: nstater
 description: "NStater is a minimal and fast way to manage state in Flutter. You control the lifecycle of controllers and reactive values yourself, using your own types and subscriptions."
-version: 0.1.0
+version: 1.0.0
 homepage: https://github.com/NOTKATEAMmainAndroidDeveloper/nstater
 
 environment:
-  sdk: ^3.7.2
-  flutter: ">=1.17.0"
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
 
 dependencies:
   flutter:
