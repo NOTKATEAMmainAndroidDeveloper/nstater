@@ -1,3 +1,8 @@
+## 1.0.1
+
+- Forward `NVarCombiner.isEqual` directly to `NVar` through a super parameter.
+- Enable recommended Dart lints alongside the existing Flutter lints.
+
 ## 1.0.0
 
 ### Breaking changes

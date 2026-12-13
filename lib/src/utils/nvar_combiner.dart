@@ -23,10 +23,10 @@ class NVarCombiner<R> extends NVar<R> {
   final R Function() _combiner;
 
   /// Subscribes to [sources] and uses [combiner] to compute the current value.
-  NVarCombiner(Iterable<NVar<dynamic>> sources, R Function() combiner, {bool Function(R oldValue, R newValue)? isEqual})
+  NVarCombiner(Iterable<NVar<dynamic>> sources, R Function() combiner, {super.isEqual})
     : _sources = List<NVar<dynamic>>.unmodifiable(sources),
       _combiner = combiner,
-      super(combiner(), isEqual: isEqual) {
+      super(combiner()) {
     for (final source in _sources) {
       source.addListener(_onUpdate);
     }
