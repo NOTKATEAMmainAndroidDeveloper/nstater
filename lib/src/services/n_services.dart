@@ -59,6 +59,7 @@ class NServices {
 
     final operation = _register(key, token, service, dispose, replaced);
     _trackPending(key, token, operation.then<Object>((_) => service));
+
     return operation;
   }
 
@@ -78,6 +79,7 @@ class NServices {
 
     final operation = _registerAsync(key, token, create, dispose, replaced);
     _trackPending(key, token, operation);
+
     return operation;
   }
 
@@ -102,6 +104,7 @@ class NServices {
     final key = _ServiceKey(T, name);
     final pending = _pending[key];
     if (pending != null) return await pending as T;
+
     return get<T>(name: name);
   }
 
@@ -111,6 +114,7 @@ class NServices {
   /// Whether a ready or pending registration exists.
   bool isRegistered<T extends Object>({String? name}) {
     final key = _ServiceKey(T, name);
+
     return _entries.containsKey(key) || _pending.containsKey(key);
   }
 
@@ -126,6 +130,7 @@ class NServices {
     if (entry == null && !hadPending) return false;
     if (entry != null) await _disposeEntry(entry, key);
     _emit(NServiceEventType.unregistered, key);
+
     return true;
   }
 
@@ -155,6 +160,7 @@ class NServices {
 
     if (_operationTokens[key] != token) {
       await _disposeEntry(_entryFor(service, dispose), key);
+
       return;
     }
 
@@ -188,6 +194,7 @@ class NServices {
     _markGlobal(service);
     _entries[key] = _entryFor(service, dispose);
     _emit(replaced ? NServiceEventType.replaced : NServiceEventType.registered, key);
+
     return service;
   }
 
@@ -202,7 +209,7 @@ class NServices {
   }
 
   void _markGlobal(Object service) {
-    if (service is NService) service.isGlobal = true;
+    if (service is NServiceMixin) service.isGlobal = true;
   }
 
   void _trackPending(_ServiceKey key, Object token, Future<Object> operation) {

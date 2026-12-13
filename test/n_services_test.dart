@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nstater/nstater.dart';
 
-class TestService with NService implements NDisposable {
+class TestService with NServiceMixin implements NDisposable {
   TestService(this.id);
 
   final int id;

@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
+import 'animation/n_ticker_provider_mixin.dart';
 import 'ncontroller.dart';
 
 /// NState — widget that creates a controller and manages its lifecycle
@@ -30,6 +32,7 @@ class _NStateElement<C extends NController<C>> extends StatelessElement {
   NState<C> get _widget => widget as NState<C>;
 
   late final C _controller = _widget.create();
+  ValueListenable<TickerModeData>? _tickerModeNotifier;
 
   @override
   void mount(Element? parent, Object? newSlot) {
@@ -37,6 +40,7 @@ class _NStateElement<C extends NController<C>> extends StatelessElement {
     _controller.onInit();
     _controller.addListener(_listener);
     super.mount(parent, newSlot);
+    _bindTickerMode();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _controller.onReady();
@@ -48,6 +52,7 @@ class _NStateElement<C extends NController<C>> extends StatelessElement {
 
   @override
   void unmount() {
+    _tickerModeNotifier?.removeListener(_updateTickerMode);
     _controller.removeListener(_listener);
     if (!_controller.isGlobal) _controller.dispose();
     super.unmount();
@@ -56,5 +61,18 @@ class _NStateElement<C extends NController<C>> extends StatelessElement {
   /// listener for controller that update widget when update was call from controller
   void _listener() {
     if (mounted) markNeedsBuild();
+  }
+
+  void _bindTickerMode() {
+    if (_controller is! NControllerTickerProvider) return;
+
+    _tickerModeNotifier = TickerMode.getValuesNotifier(this)..addListener(_updateTickerMode);
+    _updateTickerMode();
+  }
+
+  void _updateTickerMode() {
+    (_controller as NControllerTickerProvider).setTickerModeEnabled(
+      enabled: _tickerModeNotifier?.value.enabled ?? true,
+    );
   }
 }

@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nstater/nstater.dart';
+
+import 'test_app.dart';
 
 class CounterController extends NController<CounterController> {
   int count = 0;
@@ -70,7 +72,7 @@ void main() {
   group('NState', () {
     testWidgets('creates and provides controller', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: NState<CounterController>(
             create: () => CounterController(),
             builder: (controller) => Text('${controller.count}'),
@@ -85,7 +87,7 @@ void main() {
       CounterController? controller;
 
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: NState<CounterController>(
             create: () {
               controller = CounterController();
@@ -106,14 +108,14 @@ void main() {
 
     testWidgets('rebuilds when controller calls update', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: NState<CounterController>(
             create: () => CounterController(),
             builder:
                 (controller) => Column(
                   children: [
                     Text('${controller.count}'),
-                    ElevatedButton(onPressed: controller.increment, child: const Text('Increment')),
+                    GestureDetector(onTap: controller.increment, child: const Text('Increment')),
                   ],
                 ),
           ),
@@ -132,7 +134,7 @@ void main() {
       CounterController? controller;
 
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: NState<CounterController>(
             create: () {
               controller = CounterController();
@@ -146,7 +148,7 @@ void main() {
       expect(controller!.disposed, false);
 
       // Remove widget
-      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.pumpWidget(TestApp(home: const SizedBox()));
 
       expect(controller!.disposed, true);
     });
@@ -156,7 +158,7 @@ void main() {
       int buildCount = 0;
 
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: NState<CounterController>(
             create: () {
               controller = CounterController();
@@ -173,7 +175,7 @@ void main() {
       buildCount = 0; // Reset
 
       // Remove widget
-      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.pumpWidget(TestApp(home: const SizedBox()));
 
       // Try to update disposed controller
       controller!.increment();
@@ -186,7 +188,7 @@ void main() {
       final events = <String>[];
 
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: NState<OrderedLifecycleController>(
             create: () => OrderedLifecycleController(events),
             builder: (controller) {
@@ -207,7 +209,7 @@ void main() {
       await services.register<CounterController>(controller);
 
       await tester.pumpWidget(
-        MaterialApp(
+        TestApp(
           home: NState<CounterController>(
             create: services.get<CounterController>,
             builder: (value) => Text('${value.count}'),
@@ -215,7 +217,7 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.pumpWidget(TestApp(home: const SizedBox()));
       expect(controller.isGlobal, true);
       expect(controller.disposed, false);
 
