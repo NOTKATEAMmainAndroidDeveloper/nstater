@@ -3,6 +3,10 @@
 - Forward `NVarCombiner.isEqual` directly to `NVar` through a super parameter.
 - Enable recommended Dart lints alongside the existing Flutter lints.
 
+## 1.0.2
+
+- Add the [NStater Wiki](https://github.com/NOTKATEAMmainAndroidDeveloper/nstater/wiki) with a quick start and guides for state, controllers, services, and navigation.
+
 ## 1.0.0
 
 ### Breaking changes

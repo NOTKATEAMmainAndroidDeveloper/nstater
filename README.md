@@ -1,10 +1,13 @@
 [![pub package](https://img.shields.io/pub/v/nstater.svg)](https://pub.dev/packages/nstater)
+[![Docs](https://img.shields.io/badge/docs-wiki-blue)](https://github.com/NOTKATEAMmainAndroidDeveloper/nstater/wiki)
 [![pub points](https://img.shields.io/pub/points/nstater)](https://pub.dev/packages/nstater)
 [![likes](https://img.shields.io/pub/likes/nstater)](https://pub.dev/packages/nstater)
 
 # NStater — lightweight state management with zero third-party dependencies
 
 **NStater** is a minimal and fast way to manage state in Flutter. You control the lifecycle of controllers and reactive values yourself, using your own types and subscriptions.
+
+**[Read the NStater Wiki](https://github.com/NOTKATEAMmainAndroidDeveloper/nstater/wiki)**
 
 ## 📦 Features
 
@@ -22,7 +25,7 @@
 Requires Flutter 3.41.0 or later and Dart 3.11.0 or later within Dart 3.
 
 ```sh
-flutter pub add nstater:^1.0.1
+flutter pub add nstater:^1.0.2
 ```
 
 ---
