@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../n_disposable.dart';
-import '../n_service.dart';
+import '../interfaces/n_disposable.dart';
+import 'n_service_mixin.dart';
 
 /// Describes a change in an [NServices] registry.
 @immutable
@@ -52,13 +52,13 @@ class NServices {
   /// disposed before it is replaced. Await the result when either registration
   /// uses asynchronous disposal.
   Future<void> register<T extends Object>(T service, {String? name, FutureOr<void> Function(T service)? dispose}) {
-    final key = _ServiceKey(T, name);
-    final token = Object();
-    final replaced = _entries.containsKey(key) || _pending.containsKey(key);
+    final _ServiceKey key = _ServiceKey(T, name);
+    final Object token = Object();
+    final bool replaced = _entries.containsKey(key) || _pending.containsKey(key);
     _operationTokens[key] = token;
 
-    final operation = _register(key, token, service, dispose, replaced);
-    _trackPending(key, token, operation.then<Object>((_) => service));
+    final Future<void> operation = _register(key, token, service, dispose, replaced);
+    _trackPending(key, token, operation.then<Object>((void _) => service));
 
     return operation;
   }
@@ -72,12 +72,12 @@ class NServices {
     String? name,
     FutureOr<void> Function(T service)? dispose,
   }) {
-    final key = _ServiceKey(T, name);
-    final token = Object();
-    final replaced = _entries.containsKey(key) || _pending.containsKey(key);
+    final _ServiceKey key = _ServiceKey(T, name);
+    final Object token = Object();
+    final bool replaced = _entries.containsKey(key) || _pending.containsKey(key);
     _operationTokens[key] = token;
 
-    final operation = _registerAsync(key, token, create, dispose, replaced);
+    final Future<T> operation = _registerAsync(key, token, create, dispose, replaced);
     _trackPending(key, token, operation);
 
     return operation;
@@ -88,21 +88,21 @@ class NServices {
   /// Throws a [StateError] when the service is missing or is still being
   /// initialized without an older ready registration.
   T get<T extends Object>({String? name}) {
-    final key = _ServiceKey(T, name);
-    final entry = _entries[key];
+    final _ServiceKey key = _ServiceKey(T, name);
+    final _ServiceEntry? entry = _entries[key];
+
     if (entry != null) return entry.service as T;
 
-    if (_pending.containsKey(key)) {
-      throw StateError('$key is still initializing. Use getAsync<$T>() instead.');
-    }
+    if (_pending.containsKey(key)) throw StateError('$key is still initializing. Use getAsync<$T>() instead.');
 
     throw StateError('$key is not registered.');
   }
 
   /// Waits for a pending registration and returns the resulting service.
   Future<T> getAsync<T extends Object>({String? name}) async {
-    final key = _ServiceKey(T, name);
-    final pending = _pending[key];
+    final _ServiceKey key = _ServiceKey(T, name);
+    final Future<Object>? pending = _pending[key];
+
     if (pending != null) return await pending as T;
 
     return get<T>(name: name);
@@ -113,7 +113,7 @@ class NServices {
 
   /// Whether a ready or pending registration exists.
   bool isRegistered<T extends Object>({String? name}) {
-    final key = _ServiceKey(T, name);
+    final _ServiceKey key = _ServiceKey(T, name);
 
     return _entries.containsKey(key) || _pending.containsKey(key);
   }
@@ -122,13 +122,15 @@ class NServices {
   ///
   /// Returns false when neither a ready nor pending registration existed.
   Future<bool> unregister<T extends Object>({String? name}) async {
-    final key = _ServiceKey(T, name);
-    final hadPending = _pending.remove(key) != null;
+    final _ServiceKey key = _ServiceKey(T, name);
+    final bool hadPending = _pending.remove(key) != null;
     _operationTokens.remove(key);
-    final entry = _entries.remove(key);
+    final _ServiceEntry? entry = _entries.remove(key);
 
     if (entry == null && !hadPending) return false;
+
     if (entry != null) await _disposeEntry(entry, key);
+
     _emit(NServiceEventType.unregistered, key);
 
     return true;
@@ -138,10 +140,10 @@ class NServices {
   Future<void> reset() async {
     _operationTokens.clear();
     _pending.clear();
-    final entries = Map<_ServiceKey, _ServiceEntry>.from(_entries);
+    final Map<_ServiceKey, _ServiceEntry> entries = Map<_ServiceKey, _ServiceEntry>.from(_entries);
     _entries.clear();
 
-    for (final entry in entries.entries) {
+    for (final MapEntry<_ServiceKey, _ServiceEntry> entry in entries.entries) {
       await _disposeEntry(entry.value, entry.key);
     }
 
@@ -155,7 +157,8 @@ class NServices {
     FutureOr<void> Function(T service)? dispose,
     bool replaced,
   ) async {
-    final oldEntry = _entries.remove(key);
+    final _ServiceEntry? oldEntry = _entries.remove(key);
+
     if (oldEntry != null) await _disposeEntry(oldEntry, key);
 
     if (_operationTokens[key] != token) {
@@ -176,14 +179,15 @@ class NServices {
     FutureOr<void> Function(T service)? dispose,
     bool replaced,
   ) async {
-    final service = await create();
+    final T service = await create();
 
     if (_operationTokens[key] != token) {
       await _disposeEntry(_entryFor(service, dispose), key);
       throw StateError('$key registration was superseded.');
     }
 
-    final oldEntry = _entries.remove(key);
+    final _ServiceEntry? oldEntry = _entries.remove(key);
+
     if (oldEntry != null) await _disposeEntry(oldEntry, key);
 
     if (_operationTokens[key] != token) {
@@ -200,11 +204,13 @@ class NServices {
 
   _ServiceEntry _entryFor<T extends Object>(T service, FutureOr<void> Function(T service)? dispose) {
     FutureOr<void> Function()? disposer;
+
     if (dispose != null) {
       disposer = () => dispose(service);
     } else if (service is NDisposable) {
       disposer = service.dispose;
     }
+
     return _ServiceEntry(service, disposer);
   }
 
@@ -215,13 +221,14 @@ class NServices {
   void _trackPending(_ServiceKey key, Object token, Future<Object> operation) {
     _pending[key] = operation;
     operation.then<void>(
-      (_) => _finishOperation(key, token, operation),
-      onError: (_, __) => _finishOperation(key, token, operation),
+      (Object _) => _finishOperation(key, token, operation),
+      onError: (dynamic _, dynamic _) => _finishOperation(key, token, operation),
     );
   }
 
   void _finishOperation(_ServiceKey key, Object token, Future<Object> operation) {
     if (_pending[key] == operation) _pending.remove(key);
+
     if (_operationTokens[key] == token) _operationTokens.remove(key);
   }
 
@@ -242,6 +249,7 @@ class NServices {
 
   void _emit(NServiceEventType type, _ServiceKey key) {
     if (type == NServiceEventType.replaced) debugPrint('NServices: $key was replaced');
+
     _eventsController.add(NServiceEvent(type: type, serviceType: key.type, name: key.name));
   }
 }

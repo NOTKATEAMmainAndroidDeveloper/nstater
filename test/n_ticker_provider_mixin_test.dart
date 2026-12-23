@@ -43,13 +43,13 @@ class MultiTickerController extends NController<MultiTickerController>
 
 void main() {
   group('controller ticker provider mixins', () {
-    testWidgets('single ticker drives an AnimationController', (tester) async {
+    testWidgets('single ticker drives an AnimationController', (WidgetTester tester) async {
       late SingleTickerController controller;
       await tester.pumpWidget(
         TestApp(
           home: NState<SingleTickerController>(
             create: () => controller = SingleTickerController(),
-            builder: (_) => const SizedBox(),
+            builder: (SingleTickerController _) => const SizedBox(),
           ),
         ),
       );
@@ -63,13 +63,13 @@ void main() {
       expect(controller.isDisposed, true);
     });
 
-    testWidgets('single ticker mixin rejects a second active ticker', (tester) async {
+    testWidgets('single ticker mixin rejects a second active ticker', (WidgetTester tester) async {
       late SingleTickerController controller;
       await tester.pumpWidget(
         TestApp(
           home: NState<SingleTickerController>(
             create: () => controller = SingleTickerController(),
-            builder: (_) => const SizedBox(),
+            builder: (SingleTickerController _) => const SizedBox(),
           ),
         ),
       );
@@ -77,13 +77,13 @@ void main() {
       expect(() => AnimationController(vsync: controller), throwsA(isA<FlutterError>()));
     });
 
-    testWidgets('multi ticker mixin supports multiple AnimationControllers', (tester) async {
+    testWidgets('multi ticker mixin supports multiple AnimationControllers', (WidgetTester tester) async {
       late MultiTickerController controller;
       await tester.pumpWidget(
         TestApp(
           home: NState<MultiTickerController>(
             create: () => controller = MultiTickerController(),
-            builder: (_) => const SizedBox(),
+            builder: (MultiTickerController _) => const SizedBox(),
           ),
         ),
       );
@@ -97,7 +97,7 @@ void main() {
       expect(controller.second.value, closeTo(0.25, 0.05));
     });
 
-    testWidgets('TickerMode mutes controller animations', (tester) async {
+    testWidgets('TickerMode mutes controller animations', (WidgetTester tester) async {
       late SingleTickerController controller;
       await tester.pumpWidget(
         TestApp(
@@ -105,7 +105,7 @@ void main() {
             enabled: false,
             child: NState<SingleTickerController>(
               create: () => controller = SingleTickerController(),
-              builder: (_) => const SizedBox(),
+              builder: (SingleTickerController _) => const SizedBox(),
             ),
           ),
         ),

@@ -23,8 +23,8 @@ void main() {
     });
 
     test('registers and retrieves a service', () async {
-      final services = NServices();
-      final service = TestService(1);
+      final NServices services = NServices();
+      final TestService service = TestService(1);
 
       await services.register<TestService>(service);
 
@@ -36,7 +36,7 @@ void main() {
     });
 
     test('reports missing services consistently', () async {
-      final services = NServices();
+      final NServices services = NServices();
 
       expect(() => services.get<TestService>(), throwsStateError);
       await expectLater(services.getAsync<TestService>(), throwsStateError);
@@ -45,9 +45,9 @@ void main() {
     });
 
     test('supports named registrations', () async {
-      final services = NServices();
-      final primary = TestService(1);
-      final secondary = TestService(2);
+      final NServices services = NServices();
+      final TestService primary = TestService(1);
+      final TestService secondary = TestService(2);
 
       await services.register<TestService>(primary);
       await services.register<TestService>(secondary, name: 'secondary');
@@ -57,11 +57,11 @@ void main() {
     });
 
     test('replaces and disposes an existing service', () async {
-      final services = NServices();
-      final events = <NServiceEvent>[];
-      final subscription = services.events.listen(events.add);
-      final first = TestService(1);
-      final second = TestService(2);
+      final NServices services = NServices();
+      final List<NServiceEvent> events = <NServiceEvent>[];
+      final StreamSubscription<NServiceEvent> subscription = services.events.listen(events.add);
+      final TestService first = TestService(1);
+      final TestService second = TestService(2);
 
       await services.register<TestService>(first);
       await services.register<TestService>(second);
@@ -69,18 +69,21 @@ void main() {
       expect(first.disposed, true);
       expect(second.disposed, false);
       expect(services.get<TestService>(), same(second));
-      expect(events.map((event) => event.type), [NServiceEventType.registered, NServiceEventType.replaced]);
+      expect(
+        events.map((NServiceEvent event) => event.type),
+        [NServiceEventType.registered, NServiceEventType.replaced],
+      );
       await subscription.cancel();
     });
 
     test('uses an explicit asynchronous disposer', () async {
-      final services = NServices();
-      final disposedIds = <int>[];
-      final first = TestService(1);
+      final NServices services = NServices();
+      final List<int> disposedIds = <int>[];
+      final TestService first = TestService(1);
 
       await services.register<TestService>(
         first,
-        dispose: (service) async {
+        dispose: (TestService service) async {
           await Future<void>.delayed(Duration.zero);
           disposedIds.add(service.id);
         },
@@ -92,16 +95,16 @@ void main() {
     });
 
     test('registerAsync can be awaited through getAsync', () async {
-      final services = NServices();
-      final completer = Completer<TestService>();
+      final NServices services = NServices();
+      final Completer<TestService> completer = Completer<TestService>();
 
-      final registration = services.registerAsync<TestService>(() => completer.future);
+      final Future<TestService> registration = services.registerAsync<TestService>(() => completer.future);
 
       expect(services.isRegistered<TestService>(), true);
       expect(() => services.get<TestService>(), throwsStateError);
-      final lookup = services.getAsync<TestService>();
+      final Future<TestService> lookup = services.getAsync<TestService>();
 
-      final service = TestService(1);
+      final TestService service = TestService(1);
       completer.complete(service);
 
       expect(await registration, same(service));
@@ -110,13 +113,13 @@ void main() {
     });
 
     test('registerAsync keeps the old service until replacement is ready', () async {
-      final services = NServices();
-      final first = TestService(1);
-      final second = TestService(2);
-      final completer = Completer<TestService>();
+      final NServices services = NServices();
+      final TestService first = TestService(1);
+      final TestService second = TestService(2);
+      final Completer<TestService> completer = Completer<TestService>();
       await services.register<TestService>(first);
 
-      final registration = services.registerAsync<TestService>(() => completer.future);
+      final Future<TestService> registration = services.registerAsync<TestService>(() => completer.future);
       expect(services.get<TestService>(), same(first));
 
       completer.complete(second);
@@ -126,11 +129,12 @@ void main() {
     });
 
     test('failed async replacement keeps the old service', () async {
-      final services = NServices();
-      final first = TestService(1);
+      final NServices services = NServices();
+      final TestService first = TestService(1);
       await services.register<TestService>(first);
 
-      final registration = services.registerAsync<TestService>(() async => throw Exception('creation failed'));
+      final Future<TestService> registration =
+          services.registerAsync<TestService>(() async => throw Exception('creation failed'));
 
       await expectLater(registration, throwsException);
       expect(first.disposed, false);
@@ -138,12 +142,12 @@ void main() {
     });
 
     test('a newer registration supersedes pending async creation', () async {
-      final services = NServices();
-      final completer = Completer<TestService>();
-      final pendingService = TestService(1);
-      final latestService = TestService(2);
+      final NServices services = NServices();
+      final Completer<TestService> completer = Completer<TestService>();
+      final TestService pendingService = TestService(1);
+      final TestService latestService = TestService(2);
 
-      final pendingRegistration = services.registerAsync<TestService>(() => completer.future);
+      final Future<TestService> pendingRegistration = services.registerAsync<TestService>(() => completer.future);
       await services.register<TestService>(latestService);
       completer.complete(pendingService);
 
@@ -153,14 +157,14 @@ void main() {
     });
 
     test('the latest registration wins during asynchronous disposal', () async {
-      final services = NServices();
-      final allowDisposal = Completer<void>();
-      final first = TestService(1);
-      final superseded = TestService(2);
-      final latest = TestService(3);
+      final NServices services = NServices();
+      final Completer<void> allowDisposal = Completer<void>();
+      final TestService first = TestService(1);
+      final TestService superseded = TestService(2);
+      final TestService latest = TestService(3);
 
-      await services.register<TestService>(first, dispose: (_) => allowDisposal.future);
-      final firstReplacement = services.register<TestService>(superseded);
+      await services.register<TestService>(first, dispose: (TestService _) => allowDisposal.future);
+      final Future<void> firstReplacement = services.register<TestService>(superseded);
       await services.register<TestService>(latest);
       allowDisposal.complete();
       await firstReplacement;
@@ -170,14 +174,14 @@ void main() {
     });
 
     test('async replacement cannot overwrite a newer registration while disposing', () async {
-      final services = NServices();
-      final allowDisposal = Completer<void>();
-      final first = TestService(1);
-      final superseded = TestService(2);
-      final latest = TestService(3);
+      final NServices services = NServices();
+      final Completer<void> allowDisposal = Completer<void>();
+      final TestService first = TestService(1);
+      final TestService superseded = TestService(2);
+      final TestService latest = TestService(3);
 
-      await services.register<TestService>(first, dispose: (_) => allowDisposal.future);
-      final asyncReplacement = services.registerAsync<TestService>(() async => superseded);
+      await services.register<TestService>(first, dispose: (TestService _) => allowDisposal.future);
+      final Future<TestService> asyncReplacement = services.registerAsync<TestService>(() async => superseded);
       await Future<void>.delayed(Duration.zero);
       await services.register<TestService>(latest);
       allowDisposal.complete();
@@ -188,14 +192,17 @@ void main() {
     });
 
     test('disposal failures are reported and do not block replacement', () async {
-      final services = NServices();
-      final errors = <FlutterErrorDetails>[];
-      final previousOnError = FlutterError.onError;
+      final NServices services = NServices();
+      final List<FlutterErrorDetails> errors = <FlutterErrorDetails>[];
+      final void Function(FlutterErrorDetails)? previousOnError = FlutterError.onError;
       FlutterError.onError = errors.add;
 
       try {
-        await services.register<TestService>(TestService(1), dispose: (_) => throw Exception('dispose failed'));
-        final replacement = TestService(2);
+        await services.register<TestService>(
+          TestService(1),
+          dispose: (TestService _) => throw Exception('dispose failed'),
+        );
+        final TestService replacement = TestService(2);
         await services.register<TestService>(replacement);
 
         expect(services.get<TestService>(), same(replacement));
@@ -207,13 +214,13 @@ void main() {
     });
 
     test('unregister disposes the service and emits an event', () async {
-      final services = NServices();
-      final events = <NServiceEvent>[];
-      final subscription = services.events.listen(events.add);
-      final service = TestService(1);
+      final NServices services = NServices();
+      final List<NServiceEvent> events = <NServiceEvent>[];
+      final StreamSubscription<NServiceEvent> subscription = services.events.listen(events.add);
+      final TestService service = TestService(1);
       await services.register<TestService>(service, name: 'named');
 
-      final removed = await services.unregister<TestService>(name: 'named');
+      final bool removed = await services.unregister<TestService>(name: 'named');
 
       expect(removed, true);
       expect(service.disposed, true);
@@ -225,11 +232,11 @@ void main() {
     });
 
     test('reset disposes all ready services', () async {
-      final services = NServices();
-      final events = <NServiceEvent>[];
-      final subscription = services.events.listen(events.add);
-      final first = TestService(1);
-      final second = TestService(2);
+      final NServices services = NServices();
+      final List<NServiceEvent> events = <NServiceEvent>[];
+      final StreamSubscription<NServiceEvent> subscription = services.events.listen(events.add);
+      final TestService first = TestService(1);
+      final TestService second = TestService(2);
       await services.register<TestService>(first);
       await services.register<TestService>(second, name: 'second');
 

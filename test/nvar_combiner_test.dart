@@ -4,10 +4,13 @@ import 'package:nstater/nstater.dart';
 void main() {
   group('NVarCombiner', () {
     test('initializes with correct initial value', () {
-      final firstName = NVar<String>('John');
-      final lastName = NVar<String>('Doe');
+      final NVar<String> firstName = NVar<String>('John');
+      final NVar<String> lastName = NVar<String>('Doe');
 
-      final fullName = NVarCombiner([firstName, lastName], () => '${firstName.value} ${lastName.value}');
+      final NVarCombiner<String> fullName = NVarCombiner(
+        [firstName, lastName],
+        () => '${firstName.value} ${lastName.value}',
+      );
 
       expect(fullName.value, 'John Doe');
 
@@ -17,10 +20,13 @@ void main() {
     });
 
     test('updates when first source changes', () {
-      final firstName = NVar<String>('John');
-      final lastName = NVar<String>('Doe');
+      final NVar<String> firstName = NVar<String>('John');
+      final NVar<String> lastName = NVar<String>('Doe');
 
-      final fullName = NVarCombiner([firstName, lastName], () => '${firstName.value} ${lastName.value}');
+      final NVarCombiner<String> fullName = NVarCombiner(
+        [firstName, lastName],
+        () => '${firstName.value} ${lastName.value}',
+      );
 
       firstName.value = 'Peter';
 
@@ -32,10 +38,13 @@ void main() {
     });
 
     test('updates when second source changes', () {
-      final firstName = NVar<String>('John');
-      final lastName = NVar<String>('Doe');
+      final NVar<String> firstName = NVar<String>('John');
+      final NVar<String> lastName = NVar<String>('Doe');
 
-      final fullName = NVarCombiner([firstName, lastName], () => '${firstName.value} ${lastName.value}');
+      final NVarCombiner<String> fullName = NVarCombiner(
+        [firstName, lastName],
+        () => '${firstName.value} ${lastName.value}',
+      );
 
       lastName.value = 'Smith';
 
@@ -47,10 +56,13 @@ void main() {
     });
 
     test('updates when any source changes', () {
-      final firstName = NVar<String>('John');
-      final lastName = NVar<String>('Doe');
+      final NVar<String> firstName = NVar<String>('John');
+      final NVar<String> lastName = NVar<String>('Doe');
 
-      final fullName = NVarCombiner([firstName, lastName], () => '${firstName.value} ${lastName.value}');
+      final NVarCombiner<String> fullName = NVarCombiner(
+        [firstName, lastName],
+        () => '${firstName.value} ${lastName.value}',
+      );
 
       firstName.value = 'Peter';
       expect(fullName.value, 'Peter Doe');
@@ -64,15 +76,18 @@ void main() {
     });
 
     test('notifies its listeners on update', () {
-      final firstName = NVar<String>('John');
-      final lastName = NVar<String>('Doe');
+      final NVar<String> firstName = NVar<String>('John');
+      final NVar<String> lastName = NVar<String>('Doe');
 
-      final fullName = NVarCombiner([firstName, lastName], () => '${firstName.value} ${lastName.value}');
+      final NVarCombiner<String> fullName = NVarCombiner(
+        [firstName, lastName],
+        () => '${firstName.value} ${lastName.value}',
+      );
 
       int callCount = 0;
       String? receivedValue;
 
-      fullName.addListener((newValue) {
+      fullName.addListener((String newValue) {
         callCount++;
         receivedValue = newValue;
       });
@@ -88,11 +103,11 @@ void main() {
     });
 
     test('works with three sources', () {
-      final email = NVar<String>('test@mail.com');
-      final password = NVar<String>('123456');
-      final acceptTerms = NVar<bool>(true);
+      final NVar<String> email = NVar<String>('test@mail.com');
+      final NVar<String> password = NVar<String>('123456');
+      final NVar<bool> acceptTerms = NVar<bool>(true);
 
-      final isFormValid = NVarCombiner([email, password, acceptTerms], () {
+      final NVarCombiner<bool> isFormValid = NVarCombiner([email, password, acceptTerms], () {
         return email.value.contains('@') && password.value.length >= 6 && acceptTerms.value;
       });
 
@@ -120,16 +135,17 @@ void main() {
     });
 
     test('works with multiple sources (5+)', () {
-      final price = NVar<double>(100.0);
-      final quantity = NVar<int>(2);
-      final discount = NVar<double>(0.1); // 10%
-      final tax = NVar<double>(0.2); // 20%
-      final deliveryFee = NVar<double>(50.0);
+      final NVar<double> price = NVar<double>(100.0);
+      final NVar<int> quantity = NVar<int>(2);
+      final NVar<double> discount = NVar<double>(0.1); // 10%
+      final NVar<double> tax = NVar<double>(0.2); // 20%
+      final NVar<double> deliveryFee = NVar<double>(50.0);
 
-      final total = NVarCombiner([price, quantity, discount, tax, deliveryFee], () {
-        final subtotal = price.value * quantity.value;
-        final afterDiscount = subtotal * (1 - discount.value);
-        final withTax = afterDiscount * (1 + tax.value);
+      final NVarCombiner<double> total = NVarCombiner([price, quantity, discount, tax, deliveryFee], () {
+        final double subtotal = price.value * quantity.value;
+        final double afterDiscount = subtotal * (1 - discount.value);
+        final double withTax = afterDiscount * (1 + tax.value);
+
         return withTax + deliveryFee.value;
       });
 
@@ -153,12 +169,15 @@ void main() {
     });
 
     test('works with list filtering', () {
-      final items = NVar<List<String>>(['Apple', 'Banana', 'Orange', 'Pineapple']);
-      final searchQuery = NVar<String>('');
+      final NVar<List<String>> items = NVar<List<String>>(['Apple', 'Banana', 'Orange', 'Pineapple']);
+      final NVar<String> searchQuery = NVar<String>('');
 
-      final filteredItems = NVarCombiner([items, searchQuery], () {
+      final NVarCombiner<List<String>> filteredItems = NVarCombiner([items, searchQuery], () {
         if (searchQuery.value.isEmpty) return items.value;
-        return items.value.where((item) => item.toLowerCase().contains(searchQuery.value.toLowerCase())).toList();
+
+        return items.value
+            .where((String item) => item.toLowerCase().contains(searchQuery.value.toLowerCase()))
+            .toList();
       });
 
       expect(filteredItems.value.length, 4);
@@ -178,11 +197,11 @@ void main() {
     });
 
     test('works with numeric calculations', () {
-      final a = NVar<int>(10);
-      final b = NVar<int>(20);
-      final c = NVar<int>(30);
+      final NVar<int> a = NVar<int>(10);
+      final NVar<int> b = NVar<int>(20);
+      final NVar<int> c = NVar<int>(30);
 
-      final result = NVarCombiner([a, b, c], () => (a.value + b.value) * c.value);
+      final NVarCombiner<int> result = NVarCombiner([a, b, c], () => (a.value + b.value) * c.value);
 
       expect(result.value, (10 + 20) * 30); // 900
 
@@ -202,13 +221,16 @@ void main() {
     });
 
     test('dispose unsubscribes from all sources', () {
-      final firstName = NVar<String>('John');
-      final lastName = NVar<String>('Doe');
+      final NVar<String> firstName = NVar<String>('John');
+      final NVar<String> lastName = NVar<String>('Doe');
       int combinedCallCount = 0;
 
-      final fullName = NVarCombiner([firstName, lastName], () => '${firstName.value} ${lastName.value}');
+      final NVarCombiner<String> fullName = NVarCombiner(
+        [firstName, lastName],
+        () => '${firstName.value} ${lastName.value}',
+      );
 
-      fullName.addListener((_) => combinedCallCount++);
+      fullName.addListener((String _) => combinedCallCount++);
 
       fullName.dispose();
 
@@ -223,9 +245,9 @@ void main() {
     });
 
     test('works with single source', () {
-      final counter = NVar<int>(0);
+      final NVar<int> counter = NVar<int>(0);
 
-      final doubled = NVarCombiner([counter], () => counter.value * 2);
+      final NVarCombiner<int> doubled = NVarCombiner([counter], () => counter.value * 2);
 
       expect(doubled.value, 0);
 
@@ -240,7 +262,7 @@ void main() {
     });
 
     test('works with empty source list', () {
-      final constant = NVarCombiner<String>([], () => 'Constant');
+      final NVarCombiner<String> constant = NVarCombiner<String>([], () => 'Constant');
 
       expect(constant.value, 'Constant');
 
@@ -251,21 +273,21 @@ void main() {
     });
 
     test('multiple listeners receive updates', () {
-      final a = NVar<int>(1);
-      final b = NVar<int>(2);
+      final NVar<int> a = NVar<int>(1);
+      final NVar<int> b = NVar<int>(2);
 
-      final sum = NVarCombiner([a, b], () => a.value + b.value);
+      final NVarCombiner<int> sum = NVarCombiner([a, b], () => a.value + b.value);
 
       int callCount1 = 0;
       int callCount2 = 0;
       int? received1;
       int? received2;
 
-      sum.addListener((v) {
+      sum.addListener((int v) {
         callCount1++;
         received1 = v;
       });
-      sum.addListener((v) {
+      sum.addListener((int v) {
         callCount2++;
         received2 = v;
       });
@@ -283,11 +305,11 @@ void main() {
     });
 
     test('works with different data types', () {
-      final name = NVar<String>('Product');
-      final price = NVar<double>(99.99);
-      final inStock = NVar<bool>(true);
+      final NVar<String> name = NVar<String>('Product');
+      final NVar<double> price = NVar<double>(99.99);
+      final NVar<bool> inStock = NVar<bool>(true);
 
-      final productInfo = NVarCombiner([name, price, inStock], () {
+      final NVarCombiner<String> productInfo = NVarCombiner([name, price, inStock], () {
         return '${name.value}: \$${price.value} ${inStock.value ? "In Stock" : "Out of Stock"}';
       });
 
@@ -309,12 +331,12 @@ void main() {
     });
 
     test('cascading updates work correctly', () {
-      final a = NVar<int>(1);
-      final b = NVar<int>(2);
+      final NVar<int> a = NVar<int>(1);
+      final NVar<int> b = NVar<int>(2);
 
-      final sum = NVarCombiner([a, b], () => a.value + b.value);
+      final NVarCombiner<int> sum = NVarCombiner([a, b], () => a.value + b.value);
 
-      final doubled = NVarCombiner([sum], () => sum.value * 2);
+      final NVarCombiner<int> doubled = NVarCombiner([sum], () => sum.value * 2);
 
       expect(sum.value, 3);
       expect(doubled.value, 6);
@@ -334,10 +356,10 @@ void main() {
     });
 
     test('takes an immutable snapshot of its sources', () {
-      final a = NVar<int>(1);
-      final b = NVar<int>(2);
-      final sources = <NVar<dynamic>>[a];
-      final sum = NVarCombiner(sources, () => a.value + b.value);
+      final NVar<int> a = NVar<int>(1);
+      final NVar<int> b = NVar<int>(2);
+      final List<NVar<dynamic>> sources = <NVar<dynamic>>[a];
+      final NVarCombiner<int> sum = NVarCombiner(sources, () => a.value + b.value);
 
       sources
         ..clear()
@@ -355,14 +377,14 @@ void main() {
     });
 
     test('supports custom result equality', () {
-      final source = NVar<int>(1);
-      final parity = NVarCombiner(
+      final NVar<int> source = NVar<int>(1);
+      final NVarCombiner<bool> parity = NVarCombiner(
         [source],
         () => source.value.isEven,
-        isEqual: (oldValue, newValue) => oldValue == newValue,
+        isEqual: (bool oldValue, bool newValue) => oldValue == newValue,
       );
       int callCount = 0;
-      parity.addListener((_) => callCount++);
+      parity.addListener((bool _) => callCount++);
 
       source.value = 3;
       source.value = 4;

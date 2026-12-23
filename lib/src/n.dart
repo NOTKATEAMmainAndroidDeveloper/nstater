@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'navigation/n_navigation.dart';
+import 'navigation/n_navigation/n_navigation.dart';
 import 'services/n_services.dart';
 
 /// Entry point for global NStater services.

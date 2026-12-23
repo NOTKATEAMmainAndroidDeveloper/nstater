@@ -13,5 +13,8 @@ class TestApp extends WidgetsApp {
   }) : super(color: const Color(0xFFFFFFFF), pageRouteBuilder: _buildRoute);
 
   static PageRoute<T> _buildRoute<T>(RouteSettings settings, WidgetBuilder builder) =>
-      PageRouteBuilder<T>(settings: settings, pageBuilder: (context, _, _) => builder(context));
+      PageRouteBuilder<T>(
+        settings: settings,
+        pageBuilder: (BuildContext context, Animation<double> _, Animation<double> _) => builder(context),
+      );
 }

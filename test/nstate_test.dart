@@ -70,12 +70,12 @@ class OrderedLifecycleController extends NController<OrderedLifecycleController>
 
 void main() {
   group('NState', () {
-    testWidgets('creates and provides controller', (tester) async {
+    testWidgets('creates and provides controller', (WidgetTester tester) async {
       await tester.pumpWidget(
         TestApp(
           home: NState<CounterController>(
             create: () => CounterController(),
-            builder: (controller) => Text('${controller.count}'),
+            builder: (CounterController controller) => Text('${controller.count}'),
           ),
         ),
       );
@@ -83,7 +83,7 @@ void main() {
       expect(find.text('0'), findsOneWidget);
     });
 
-    testWidgets('calls lifecycle methods in correct order', (tester) async {
+    testWidgets('calls lifecycle methods in correct order', (WidgetTester tester) async {
       CounterController? controller;
 
       await tester.pumpWidget(
@@ -91,9 +91,10 @@ void main() {
           home: NState<CounterController>(
             create: () {
               controller = CounterController();
+
               return controller!;
             },
-            builder: (c) => const SizedBox(),
+            builder: (CounterController c) => const SizedBox(),
           ),
         ),
       );
@@ -106,13 +107,13 @@ void main() {
       expect(controller!.onReadyCalled, true);
     });
 
-    testWidgets('rebuilds when controller calls update', (tester) async {
+    testWidgets('rebuilds when controller calls update', (WidgetTester tester) async {
       await tester.pumpWidget(
         TestApp(
           home: NState<CounterController>(
             create: () => CounterController(),
             builder:
-                (controller) => Column(
+                (CounterController controller) => Column(
                   children: [
                     Text('${controller.count}'),
                     GestureDetector(onTap: controller.increment, child: const Text('Increment')),
@@ -130,7 +131,7 @@ void main() {
       expect(find.text('1'), findsOneWidget);
     });
 
-    testWidgets('disposes controller on unmount', (tester) async {
+    testWidgets('disposes controller on unmount', (WidgetTester tester) async {
       CounterController? controller;
 
       await tester.pumpWidget(
@@ -138,9 +139,10 @@ void main() {
           home: NState<CounterController>(
             create: () {
               controller = CounterController();
+
               return controller!;
             },
-            builder: (c) => const SizedBox(),
+            builder: (CounterController c) => const SizedBox(),
           ),
         ),
       );
@@ -153,7 +155,7 @@ void main() {
       expect(controller!.disposed, true);
     });
 
-    testWidgets('controller does not rebuild after dispose', (tester) async {
+    testWidgets('controller does not rebuild after dispose', (WidgetTester tester) async {
       CounterController? controller;
       int buildCount = 0;
 
@@ -162,10 +164,12 @@ void main() {
           home: NState<CounterController>(
             create: () {
               controller = CounterController();
+
               return controller!;
             },
-            builder: (c) {
+            builder: (CounterController c) {
               buildCount++;
+
               return Text('${c.count}');
             },
           ),
@@ -184,15 +188,16 @@ void main() {
       expect(buildCount, 0);
     });
 
-    testWidgets('initializes controller before the first build', (tester) async {
-      final events = <String>[];
+    testWidgets('initializes controller before the first build', (WidgetTester tester) async {
+      final List<String> events = <String>[];
 
       await tester.pumpWidget(
         TestApp(
           home: NState<OrderedLifecycleController>(
             create: () => OrderedLifecycleController(events),
-            builder: (controller) {
+            builder: (OrderedLifecycleController controller) {
               events.add('build');
+
               return Text('${controller.value}');
             },
           ),
@@ -203,16 +208,16 @@ void main() {
       expect(events, ['beforeMount', 'onInit', 'build', 'onReady']);
     });
 
-    testWidgets('does not dispose a controller owned by a service registry', (tester) async {
-      final services = NServices();
-      final controller = CounterController();
+    testWidgets('does not dispose a controller owned by a service registry', (WidgetTester tester) async {
+      final NServices services = NServices();
+      final CounterController controller = CounterController();
       await services.register<CounterController>(controller);
 
       await tester.pumpWidget(
         TestApp(
           home: NState<CounterController>(
             create: services.get<CounterController>,
-            builder: (value) => Text('${value.count}'),
+            builder: (CounterController value) => Text('${value.count}'),
           ),
         ),
       );

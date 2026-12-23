@@ -1,0 +1,127 @@
+import 'package:flutter/material.dart';
+
+import '../n_route_animation/n_bottom_sheet_animation.dart';
+import '../n_route_animation/n_route_animation.dart';
+
+/// A modal bottom sheet with configurable transitions.
+class NBottomSheetRoute<T> extends PopupRoute<T> {
+  /// Creates a bottom sheet route with its opening and drag transitions.
+  NBottomSheetRoute({
+    required this.builder,
+    required this.routeAnimation,
+    required this.dragAnimation,
+    required this.maxHeight,
+    required this.barrierLabel,
+    this.bgAnimation,
+    this.snapshotMode,
+    this.wrapBackground,
+    super.settings,
+  });
+
+  /// Builds the sheet content.
+  final WidgetBuilder builder;
+  /// Animates programmatic opening and closing.
+  final NBottomSheetAnimation routeAnimation;
+  /// Animates dragging and the motion after release.
+  final NBottomSheetAnimation dragAnimation;
+  /// The maximum height as a fraction of the available height.
+  final double maxHeight;
+  /// Animates the page beneath the sheet.
+  final NBottomSheetBackground? bgAnimation;
+  /// Overrides the snapshot mode of the page beneath the sheet.
+  final NRouteSnapshotMode? snapshotMode;
+  /// Wraps this sheet when it can be covered by another sheet.
+  final Widget Function(Widget child)? wrapBackground;
+
+  final GlobalKey<State<StatefulWidget>> _sheetKey = GlobalKey();
+  bool _dragging = false;
+  bool _useDragAnimation = false;
+
+  @override
+  void install() {
+    super.install();
+    animation?.addStatusListener(_handleAnimationStatus);
+  }
+
+  @override
+  void dispose() {
+    animation?.removeStatusListener(_handleAnimationStatus);
+    super.dispose();
+  }
+
+  void _handleAnimationStatus(AnimationStatus status) {
+    if (status != AnimationStatus.completed || _dragging || !_useDragAnimation) return;
+
+    _useDragAnimation = false;
+    changedInternalState();
+  }
+
+  @override
+  final String? barrierLabel;
+
+  @override
+  Color get barrierColor => Colors.black54;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  Duration get transitionDuration => routeAnimation.duration;
+
+  @override
+  Duration get reverseTransitionDuration => routeAnimation.reverseDuration;
+
+  @override
+  Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
+    final BottomSheet sheet = BottomSheet(
+      animationController: controller,
+      onDragStart: (DragStartDetails _) {
+        _dragging = true;
+
+        if (_useDragAnimation) return;
+
+        _useDragAnimation = true;
+        changedInternalState();
+      },
+      onDragEnd: (DragEndDetails _, {required bool isClosing}) {
+        _dragging = false;
+        _handleAnimationStatus(animation.status);
+      },
+      onClosing: () {
+        if (isCurrent) navigator?.pop();
+      },
+      builder: builder,
+    );
+
+    return wrapBackground?.call(sheet) ?? sheet;
+  }
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => MediaQuery.removePadding(
+    context: context,
+    removeTop: true,
+    child: LayoutBuilder(
+      builder: (BuildContext _, BoxConstraints constraints) => Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: constraints.maxWidth,
+            maxWidth: constraints.maxWidth,
+            maxHeight: constraints.maxHeight * maxHeight,
+          ),
+          child: (_useDragAnimation ? dragAnimation : routeAnimation).buildTransitions(
+            context,
+            animation,
+            secondaryAnimation,
+            KeyedSubtree(key: _sheetKey, child: child),
+          ),
+        ),
+      ),
+    ),
+  );
+}

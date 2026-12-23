@@ -1,3 +1,19 @@
+## 1.1.0
+
+- Group primary and secondary opacity, scale, and offset ranges in `NRouteEffects`.
+  Pass these ranges through `primary` and `secondary` in `NRouteAnimation.custom()`.
+- Move `maintainState` from `NNavigation.to()`, `off()`, and `offAll()` to
+  `NRouteAnimation.custom(maintainState: ...)`. Pass that animation through
+  the navigation call's `animation` argument. The default remains `true`.
+- Support modal bottom sheets with configurable transitions and background
+  effects. Background effects follow a replacement page and apply to the
+  sheet immediately underneath a stacked sheet.
+- Add `NNavigationConfig` with the navigator key and inheritable default route animation.
+- Add `N.navigation.forKey()` to navigate directly within a keyed nested navigator.
+  Existing navigation calls with `key:` use the same navigator.
+- Deprecate `navigatorAdditionalKey()` in favor of `forKey(key).config.navigatorKey`.
+  The deprecated method will be removed after version 1.3.0.
+
 ## 1.0.1
 
 - Forward `NVarCombiner.isEqual` directly to `NVar` through a super parameter.
