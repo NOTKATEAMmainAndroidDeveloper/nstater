@@ -1,3 +1,7 @@
+## 1.1.2
+
+- Lint fix
+
 ## 1.1.1
 
 - Build modal bottom sheets with Flutter's widgets library so they also work in
