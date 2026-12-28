@@ -9,31 +9,42 @@ class NavigationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => NState<_NavigationController>(
     create: _NavigationController.new,
-    builder: (controller) => DemoPage(
-      title: 'Navigation',
-      back: () => N.navigation.back<void>(),
-      children: [
-        Text('Application locale: ${Localizations.localeOf(N.context!)}'),
-        NField(data: controller.selection, builder: (value) => Text(value ?? 'Nothing selected')),
-        SizedBox(
-          height: 190,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: Navigator(
-              key: controller.navigation.config.navigatorKey,
-              observers: [controller.navigation.config.observer],
-              onGenerateRoute: (settings) => PageRouteBuilder<void>(
-                settings: settings,
-                pageBuilder: (_, _, _) => ColoredBox(
-                  color: const Color(0xFFFFFBFF),
-                  child: Center(child: DemoButton('Open nested route', controller.openPicker)),
+    builder:
+        (controller) => DemoPage(
+          title: 'Navigation',
+          back: () => N.navigation.back<void>(),
+          children: [
+            Text('Application locale: ${Localizations.localeOf(N.context!)}'),
+            NField(
+              data: controller.selection,
+              builder: (value) => Text(value ?? 'Nothing selected'),
+            ),
+            SizedBox(
+              height: 190,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Navigator(
+                  key: controller.navigation.config.navigatorKey,
+                  observers: [controller.navigation.config.observer],
+                  onGenerateRoute:
+                      (settings) => PageRouteBuilder<void>(
+                        settings: settings,
+                        pageBuilder:
+                            (_, _, _) => ColoredBox(
+                              color: const Color(0xFFFFFBFF),
+                              child: Center(
+                                child: DemoButton(
+                                  'Open nested route',
+                                  controller.openPicker,
+                                ),
+                              ),
+                            ),
+                      ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
-      ],
-    ),
   );
 }
 
@@ -46,7 +57,10 @@ class _NavigationController extends NController<_NavigationController> {
       () => ColoredBox(
         color: const Color(0xFFFFFBFF),
         child: Center(
-          child: DemoButton('Return selected item', () => navigation.back(result: 'Selected: Mint')),
+          child: DemoButton(
+            'Return selected item',
+            () => navigation.back(result: 'Selected: Mint'),
+          ),
         ),
       ),
       animation: NRouteAnimation.slideFromRight,

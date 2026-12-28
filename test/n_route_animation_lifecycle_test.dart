@@ -31,12 +31,9 @@ void main() {
       Directionality(
         textDirection: TextDirection.ltr,
         child: Builder(
-          builder: (BuildContext context) => NRouteAnimation.custom(curve: curve).buildTransitions(
-            context,
-            animation,
-            kAlwaysDismissedAnimation,
-            const SizedBox(),
-          ),
+          builder: (BuildContext context) => NRouteAnimation.custom(
+            curve: curve,
+          ).buildTransitions(context, animation, kAlwaysDismissedAnimation, const SizedBox()),
         ),
       ),
     );

@@ -75,10 +75,11 @@ void main() {
     });
 
     test('custom isEqual prevents notification', () {
-      final NVar<List<int>> nVar = NVar<List<int>>(
-        [1, 2, 3],
-        isEqual: (List<int> a, List<int> b) => a.length == b.length,
-      );
+      final NVar<List<int>> nVar = NVar<List<int>>([
+        1,
+        2,
+        3,
+      ], isEqual: (List<int> a, List<int> b) => a.length == b.length);
       int callCount = 0;
 
       nVar.addListener((List<int> _) => callCount++);
@@ -88,10 +89,11 @@ void main() {
     });
 
     test('custom isEqual allows notification when condition fails', () {
-      final NVar<List<int>> nVar = NVar<List<int>>(
-        [1, 2, 3],
-        isEqual: (List<int> a, List<int> b) => a.length == b.length,
-      );
+      final NVar<List<int>> nVar = NVar<List<int>>([
+        1,
+        2,
+        3,
+      ], isEqual: (List<int> a, List<int> b) => a.length == b.length);
       int callCount = 0;
 
       nVar.addListener((List<int> _) => callCount++);

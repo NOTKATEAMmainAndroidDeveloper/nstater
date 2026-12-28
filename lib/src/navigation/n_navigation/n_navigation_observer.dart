@@ -170,7 +170,7 @@ class _NNavigatorObserver extends NavigatorObserver {
     final NavigatorState? state = navigator;
 
     if (state == null) return;
-    
+
     _observer._record(
       NNavigationEvent._(
         type,

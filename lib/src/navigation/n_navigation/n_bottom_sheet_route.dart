@@ -24,16 +24,22 @@ class NBottomSheetRoute<T> extends PopupRoute<T> {
 
   /// Builds the sheet content.
   final WidgetBuilder builder;
+
   /// Animates programmatic opening and closing.
   final NBottomSheetAnimation routeAnimation;
+
   /// Animates dragging and the motion after release.
   final NBottomSheetAnimation dragAnimation;
+
   /// The maximum height as a fraction of the available height.
   final double maxHeight;
+
   /// Animates the page beneath the sheet.
   final NBottomSheetBackground? bgAnimation;
+
   /// Overrides the snapshot mode of the page beneath the sheet.
   final NRouteSnapshotMode? snapshotMode;
+
   /// Wraps this sheet when it can be covered by another sheet.
   final Widget Function(Widget child)? wrapBackground;
 
@@ -140,7 +146,10 @@ class NBottomSheetRoute<T> extends PopupRoute<T> {
           onVerticalDragStart: _startDrag,
           onVerticalDragUpdate: _updateDrag,
           onVerticalDragEnd: (DragEndDetails details) => _finishDrag(details.primaryVelocity ?? 0),
-          child: ColoredBox(color: surface, child: Builder(builder: builder)),
+          child: ColoredBox(
+            color: surface,
+            child: Builder(builder: builder),
+          ),
         ),
       ),
     );

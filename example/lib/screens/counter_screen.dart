@@ -9,16 +9,20 @@ class CounterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => NState<_CounterController>(
     create: _CounterController.new,
-    builder: (controller) => DemoPage(
-      title: 'Counter',
-      back: () => N.navigation.back<void>(),
-      children: [
-        NField(data: controller.count, builder: (value) => Text('Reactive count: $value')),
-        Text('Count at controller rebuild: ${controller.count.value}'),
-        DemoButton('Increment reactive count', controller.increment),
-        DemoButton('Rebuild the controller view', controller.rebuild),
-      ],
-    ),
+    builder:
+        (controller) => DemoPage(
+          title: 'Counter',
+          back: () => N.navigation.back<void>(),
+          children: [
+            NField(
+              data: controller.count,
+              builder: (value) => Text('Reactive count: $value'),
+            ),
+            Text('Count at controller rebuild: ${controller.count.value}'),
+            DemoButton('Increment reactive count', controller.increment),
+            DemoButton('Rebuild the controller view', controller.rebuild),
+          ],
+        ),
   );
 }
 

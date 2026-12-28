@@ -198,8 +198,9 @@ class NNavigation {
   );
 
   NavigatorState _state(dynamic key) {
-    final NavigatorState? state =
-        key == null ? navigatorKey.currentState : _nestedNavigators[key]?.navigatorKey.currentState;
+    final NavigatorState? state = key == null
+        ? navigatorKey.currentState
+        : _nestedNavigators[key]?.navigatorKey.currentState;
 
     if (state != null) return state;
 

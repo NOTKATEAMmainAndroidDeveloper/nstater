@@ -263,13 +263,15 @@ void main() {
       final NNavigation navigation = NNavigation();
       await tester.pumpWidget(TestApp(navigatorKey: navigation.navigatorKey, home: const Text('home')));
 
-      unawaited(navigation.to<void>(
-        () => const Text('lower'),
-        animation: const NRouteAnimation.custom(
-          secondarySnapshotMode: NRouteSnapshotMode.duringTransition,
-          secondary: NRouteEffects(scale: (begin: 1, end: 0.94)),
+      unawaited(
+        navigation.to<void>(
+          () => const Text('lower'),
+          animation: const NRouteAnimation.custom(
+            secondarySnapshotMode: NRouteSnapshotMode.duringTransition,
+            secondary: NRouteEffects(scale: (begin: 1, end: 0.94)),
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       final Finder lower = find.text('lower', skipOffstage: false);
@@ -304,13 +306,15 @@ void main() {
       final NNavigation navigation = NNavigation();
       await tester.pumpWidget(TestApp(navigatorKey: navigation.navigatorKey, home: const Text('home')));
 
-      unawaited(navigation.to<void>(
-        () => const Text('lower'),
-        animation: const NRouteAnimation.custom(
-          secondarySnapshotMode: NRouteSnapshotMode.whileCovered,
-          secondary: NRouteEffects(offset: (begin: Offset(0.1, 0), end: Offset.zero)),
+      unawaited(
+        navigation.to<void>(
+          () => const Text('lower'),
+          animation: const NRouteAnimation.custom(
+            secondarySnapshotMode: NRouteSnapshotMode.whileCovered,
+            secondary: NRouteEffects(offset: (begin: Offset(0.1, 0), end: Offset.zero)),
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       final Finder lower = find.text('lower', skipOffstage: false);
@@ -345,10 +349,7 @@ void main() {
       const NRouteAnimation transition = NRouteAnimation.custom(
         curve: Curves.linear,
         reverseCurve: Curves.linear,
-        primary: NRouteEffects(
-          opacity: (begin: 0, end: 1),
-          offset: (begin: Offset(1, 0), end: Offset.zero),
-        ),
+        primary: NRouteEffects(opacity: (begin: 0, end: 1), offset: (begin: Offset(1, 0), end: Offset.zero)),
         secondary: NRouteEffects(
           opacity: (begin: 1, end: 0.5),
           scale: (begin: 1, end: 0.8),
@@ -378,10 +379,10 @@ void main() {
       final Iterable<SlideTransition> slides = tester.widgetList<SlideTransition>(
         find.ancestor(of: content, matching: find.byType(SlideTransition)),
       );
-      expect(slides.map((SlideTransition slide) => slide.position.value), containsAll([
-        const Offset(-0.1, 0),
-        const Offset(0.75, 0),
-      ]));
+      expect(
+        slides.map((SlideTransition slide) => slide.position.value),
+        containsAll([const Offset(-0.1, 0), const Offset(0.75, 0)]),
+      );
 
       final ScaleTransition scale = tester.widget<ScaleTransition>(
         find.ancestor(of: content, matching: find.byType(ScaleTransition)),
@@ -435,9 +436,13 @@ void main() {
       final NNavigation navigation = NNavigation();
       await tester.pumpWidget(TestApp(navigatorKey: navigation.navigatorKey, home: const Text('home')));
 
-      unawaited(navigation.toRoute<void>(PageRouteBuilder<void>(
-        pageBuilder: (BuildContext _, Animation<double> _, Animation<double> _) => const Text('custom'),
-      )));
+      unawaited(
+        navigation.toRoute<void>(
+          PageRouteBuilder<void>(
+            pageBuilder: (BuildContext _, Animation<double> _, Animation<double> _) => const Text('custom'),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('custom'), findsOneWidget);

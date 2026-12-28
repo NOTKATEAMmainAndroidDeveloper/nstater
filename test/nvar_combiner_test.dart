@@ -7,10 +7,10 @@ void main() {
       final NVar<String> firstName = NVar<String>('John');
       final NVar<String> lastName = NVar<String>('Doe');
 
-      final NVarCombiner<String> fullName = NVarCombiner(
-        [firstName, lastName],
-        () => '${firstName.value} ${lastName.value}',
-      );
+      final NVarCombiner<String> fullName = NVarCombiner([
+        firstName,
+        lastName,
+      ], () => '${firstName.value} ${lastName.value}');
 
       expect(fullName.value, 'John Doe');
 
@@ -23,10 +23,10 @@ void main() {
       final NVar<String> firstName = NVar<String>('John');
       final NVar<String> lastName = NVar<String>('Doe');
 
-      final NVarCombiner<String> fullName = NVarCombiner(
-        [firstName, lastName],
-        () => '${firstName.value} ${lastName.value}',
-      );
+      final NVarCombiner<String> fullName = NVarCombiner([
+        firstName,
+        lastName,
+      ], () => '${firstName.value} ${lastName.value}');
 
       firstName.value = 'Peter';
 
@@ -41,10 +41,10 @@ void main() {
       final NVar<String> firstName = NVar<String>('John');
       final NVar<String> lastName = NVar<String>('Doe');
 
-      final NVarCombiner<String> fullName = NVarCombiner(
-        [firstName, lastName],
-        () => '${firstName.value} ${lastName.value}',
-      );
+      final NVarCombiner<String> fullName = NVarCombiner([
+        firstName,
+        lastName,
+      ], () => '${firstName.value} ${lastName.value}');
 
       lastName.value = 'Smith';
 
@@ -59,10 +59,10 @@ void main() {
       final NVar<String> firstName = NVar<String>('John');
       final NVar<String> lastName = NVar<String>('Doe');
 
-      final NVarCombiner<String> fullName = NVarCombiner(
-        [firstName, lastName],
-        () => '${firstName.value} ${lastName.value}',
-      );
+      final NVarCombiner<String> fullName = NVarCombiner([
+        firstName,
+        lastName,
+      ], () => '${firstName.value} ${lastName.value}');
 
       firstName.value = 'Peter';
       expect(fullName.value, 'Peter Doe');
@@ -79,10 +79,10 @@ void main() {
       final NVar<String> firstName = NVar<String>('John');
       final NVar<String> lastName = NVar<String>('Doe');
 
-      final NVarCombiner<String> fullName = NVarCombiner(
-        [firstName, lastName],
-        () => '${firstName.value} ${lastName.value}',
-      );
+      final NVarCombiner<String> fullName = NVarCombiner([
+        firstName,
+        lastName,
+      ], () => '${firstName.value} ${lastName.value}');
 
       int callCount = 0;
       String? receivedValue;
@@ -225,10 +225,10 @@ void main() {
       final NVar<String> lastName = NVar<String>('Doe');
       int combinedCallCount = 0;
 
-      final NVarCombiner<String> fullName = NVarCombiner(
-        [firstName, lastName],
-        () => '${firstName.value} ${lastName.value}',
-      );
+      final NVarCombiner<String> fullName = NVarCombiner([
+        firstName,
+        lastName,
+      ], () => '${firstName.value} ${lastName.value}');
 
       fullName.addListener((String _) => combinedCallCount++);
 

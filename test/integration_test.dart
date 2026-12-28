@@ -31,19 +31,18 @@ void main() {
         TestApp(
           home: NState<TodoController>(
             create: () => TodoController(),
-            builder:
-                (TodoController controller) => Column(
-                  children: [
-                    GestureDetector(
-                      onTap: () => controller.addTodo('Task ${controller.todos.value.length + 1}'),
-                      child: const Text('Add'),
-                    ),
-                    NField<List<String>>(
-                      data: controller.todos,
-                      builder: (List<String> todos) => Text('Count: ${todos.length}'),
-                    ),
-                  ],
+            builder: (TodoController controller) => Column(
+              children: [
+                GestureDetector(
+                  onTap: () => controller.addTodo('Task ${controller.todos.value.length + 1}'),
+                  child: const Text('Add'),
                 ),
+                NField<List<String>>(
+                  data: controller.todos,
+                  builder: (List<String> todos) => Text('Count: ${todos.length}'),
+                ),
+              ],
+            ),
           ),
         ),
       );
