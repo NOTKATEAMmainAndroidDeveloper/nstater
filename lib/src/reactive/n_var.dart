@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'n_disposable.dart';
+import '../interfaces/n_disposable.dart';
 
 /// [NVar] is reactive value with subscribe / unsubscribe
 class NVar<T> implements NDisposable {
@@ -34,9 +34,11 @@ class NVar<T> implements NDisposable {
     if (isEqual?.call(_value, newValue) ?? (_value == newValue)) return;
 
     _value = newValue;
-    final snapshot = List<void Function(T newValue)>.from(_listeners);
-    for (final listener in snapshot) {
+    final List<void Function(T)> snapshot = List<void Function(T newValue)>.from(_listeners);
+
+    for (final void Function(T) listener in snapshot) {
       if (_disposed) break;
+
       if (!_listeners.contains(listener)) continue;
 
       try {

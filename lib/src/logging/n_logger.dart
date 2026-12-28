@@ -40,8 +40,8 @@ class NLogger {
       return;
     }
 
-    final rgb = color.toARGB32();
-    final foreground = '38;2;${(rgb >> 16) & 0xFF};${(rgb >> 8) & 0xFF};${rgb & 0xFF}m';
+    final int rgb = color.toARGB32();
+    final String foreground = '38;2;${(rgb >> 16) & 0xFF};${(rgb >> 8) & 0xFF};${rgb & 0xFF}m';
     debugPrint('$_escape$foreground$text${_escape}0m');
   }
 }

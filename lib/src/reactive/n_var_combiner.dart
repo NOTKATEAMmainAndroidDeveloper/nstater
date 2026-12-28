@@ -1,4 +1,4 @@
-import '../nvar.dart';
+import 'n_var.dart';
 
 /// Derives a reactive value from one or more [NVar] sources.
 ///
@@ -27,20 +27,21 @@ class NVarCombiner<R> extends NVar<R> {
     : _sources = List<NVar<dynamic>>.unmodifiable(sources),
       _combiner = combiner,
       super(combiner()) {
-    for (final source in _sources) {
+    for (final NVar<dynamic> source in _sources) {
       source.addListener(_onUpdate);
     }
   }
 
-  void _onUpdate(_) {
+  void _onUpdate(dynamic _) {
     value = _combiner();
   }
 
   @override
   void dispose() {
-    for (final source in _sources) {
+    for (final NVar<dynamic> source in _sources) {
       source.removeListener(_onUpdate);
     }
+
     super.dispose();
   }
 }

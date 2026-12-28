@@ -45,7 +45,7 @@ class TestController extends NController<TestController> {
 void main() {
   group('NController', () {
     test('addListener and update notifies listeners', () {
-      final controller = TestController();
+      final TestController controller = TestController();
       int callCount = 0;
 
       controller.addListener(() => callCount++);
@@ -55,7 +55,7 @@ void main() {
     });
 
     test('does not add duplicate listeners', () {
-      final controller = TestController();
+      final TestController controller = TestController();
       int callCount = 0;
       void listener() => callCount++;
 
@@ -67,7 +67,7 @@ void main() {
     });
 
     test('removeListener stops notifications', () {
-      final controller = TestController();
+      final TestController controller = TestController();
       int callCount = 0;
       void listener() => callCount++;
 
@@ -79,7 +79,7 @@ void main() {
     });
 
     test('setAndUpdate mutates state and notifies', () {
-      final controller = TestController();
+      final TestController controller = TestController();
       int callCount = 0;
 
       controller.addListener(() => callCount++);
@@ -90,7 +90,7 @@ void main() {
     });
 
     test('update notifies multiple listeners', () {
-      final controller = TestController();
+      final TestController controller = TestController();
       int callCount1 = 0;
       int callCount2 = 0;
 
@@ -103,10 +103,10 @@ void main() {
     });
 
     test('handles errors in listeners gracefully', () {
-      final controller = TestController();
+      final TestController controller = TestController();
       int safeCallCount = 0;
-      final reportedErrors = <FlutterErrorDetails>[];
-      final previousOnError = FlutterError.onError;
+      final List<FlutterErrorDetails> reportedErrors = <FlutterErrorDetails>[];
+      final void Function(FlutterErrorDetails)? previousOnError = FlutterError.onError;
       FlutterError.onError = reportedErrors.add;
 
       try {
@@ -123,7 +123,7 @@ void main() {
     });
 
     test('cannot update after dispose', () {
-      final controller = TestController();
+      final TestController controller = TestController();
       int callCount = 0;
 
       controller.addListener(() => callCount++);
@@ -134,7 +134,7 @@ void main() {
     });
 
     test('cannot setAndUpdate after dispose', () {
-      final controller = TestController();
+      final TestController controller = TestController();
       int callCount = 0;
 
       controller.addListener(() => callCount++);
@@ -146,7 +146,7 @@ void main() {
     });
 
     test('dispose clears all listeners', () {
-      final controller = TestController();
+      final TestController controller = TestController();
       int callCount = 0;
 
       controller.addListener(() => callCount++);
@@ -157,7 +157,7 @@ void main() {
     });
 
     test('lifecycle methods can be overridden', () {
-      final controller = TestController();
+      final TestController controller = TestController();
 
       controller.beforeMount();
       controller.onInit();
@@ -169,7 +169,7 @@ void main() {
     });
 
     test('warns when disposing already disposed controller', () {
-      final controller = TestController();
+      final TestController controller = TestController();
 
       controller.dispose();
       // Should print warning but not throw
@@ -177,7 +177,7 @@ void main() {
     });
 
     test('cannot add listeners after dispose', () {
-      final controller = TestController()..dispose();
+      final TestController controller = TestController()..dispose();
       int callCount = 0;
 
       controller.addListener(() => callCount++);
@@ -188,7 +188,7 @@ void main() {
     });
 
     test('skips a listener removed during notification', () {
-      final controller = TestController();
+      final TestController controller = TestController();
       int removedListenerCalls = 0;
       void removedListener() => removedListenerCalls++;
 
@@ -200,7 +200,7 @@ void main() {
     });
 
     test('stops notification when disposed by a listener', () {
-      final controller = TestController();
+      final TestController controller = TestController();
       int laterListenerCalls = 0;
 
       controller.addListener(controller.dispose);

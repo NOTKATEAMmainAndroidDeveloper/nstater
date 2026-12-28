@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'animation/n_ticker_provider_mixin.dart';
-import 'ncontroller.dart';
+import '../controllers/n_ticker_provider_mixin.dart';
+import '../controllers/n_controller.dart';
 
 /// NState — widget that creates a controller and manages its lifecycle
 class NState<C extends NController<C>> extends StatelessWidget {
@@ -42,7 +42,7 @@ class _NStateElement<C extends NController<C>> extends StatelessElement {
     super.mount(parent, newSlot);
     _bindTickerMode();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (mounted) _controller.onReady();
     });
   }
@@ -54,7 +54,9 @@ class _NStateElement<C extends NController<C>> extends StatelessElement {
   void unmount() {
     _tickerModeNotifier?.removeListener(_updateTickerMode);
     _controller.removeListener(_listener);
+
     if (!_controller.isGlobal) _controller.dispose();
+
     super.unmount();
   }
 

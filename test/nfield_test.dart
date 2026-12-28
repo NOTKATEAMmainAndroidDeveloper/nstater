@@ -6,18 +6,18 @@ import 'test_app.dart';
 
 void main() {
   group('NField', () {
-    testWidgets('renders initial value', (tester) async {
-      final nvar = NVar<int>(42);
+    testWidgets('renders initial value', (WidgetTester tester) async {
+      final NVar<int> nvar = NVar<int>(42);
 
-      await tester.pumpWidget(TestApp(home: NField<int>(data: nvar, builder: (value) => Text('$value'))));
+      await tester.pumpWidget(TestApp(home: NField<int>(data: nvar, builder: (int value) => Text('$value'))));
 
       expect(find.text('42'), findsOneWidget);
     });
 
-    testWidgets('rebuilds when value changes', (tester) async {
-      final nvar = NVar<int>(0);
+    testWidgets('rebuilds when value changes', (WidgetTester tester) async {
+      final NVar<int> nvar = NVar<int>(0);
 
-      await tester.pumpWidget(TestApp(home: NField<int>(data: nvar, builder: (value) => Text('$value'))));
+      await tester.pumpWidget(TestApp(home: NField<int>(data: nvar, builder: (int value) => Text('$value'))));
 
       expect(find.text('0'), findsOneWidget);
 
@@ -27,16 +27,17 @@ void main() {
       expect(find.text('42'), findsOneWidget);
     });
 
-    testWidgets('does not rebuild when value is the same', (tester) async {
-      final nvar = NVar<int>(42);
+    testWidgets('does not rebuild when value is the same', (WidgetTester tester) async {
+      final NVar<int> nvar = NVar<int>(42);
       int buildCount = 0;
 
       await tester.pumpWidget(
         TestApp(
           home: NField<int>(
             data: nvar,
-            builder: (value) {
+            builder: (int value) {
               buildCount++;
+
               return Text('$value');
             },
           ),
@@ -50,17 +51,18 @@ void main() {
       expect(buildCount, 0);
     });
 
-    testWidgets('shouldRebuild controls rebuild behavior', (tester) async {
-      final nvar = NVar<String>('Hello');
+    testWidgets('shouldRebuild controls rebuild behavior', (WidgetTester tester) async {
+      final NVar<String> nvar = NVar<String>('Hello');
       int buildCount = 0;
 
       await tester.pumpWidget(
         TestApp(
           home: NField<String>(
             data: nvar,
-            shouldRebuild: (prev, curr) => prev.length != curr.length,
-            builder: (value) {
+            shouldRebuild: (String prev, String curr) => prev.length != curr.length,
+            builder: (String value) {
               buildCount++;
+
               return Text(value);
             },
           ),
@@ -80,16 +82,17 @@ void main() {
       expect(buildCount, 1);
     });
 
-    testWidgets('unsubscribes on unmount', (tester) async {
-      final nvar = NVar<int>(0);
+    testWidgets('unsubscribes on unmount', (WidgetTester tester) async {
+      final NVar<int> nvar = NVar<int>(0);
       int buildCount = 0;
 
       await tester.pumpWidget(
         TestApp(
           home: NField<int>(
             data: nvar,
-            builder: (value) {
+            builder: (int value) {
               buildCount++;
+
               return Text('$value');
             },
           ),
@@ -108,16 +111,19 @@ void main() {
       expect(buildCount, 0);
     });
 
-    testWidgets('updates subscription when NVar changes', (tester) async {
-      final nvar1 = NVar<int>(1);
-      final nvar2 = NVar<int>(2);
-      final currentNVar = ValueNotifier<NVar<int>>(nvar1);
+    testWidgets('updates subscription when NVar changes', (WidgetTester tester) async {
+      final NVar<int> nvar1 = NVar<int>(1);
+      final NVar<int> nvar2 = NVar<int>(2);
+      final ValueNotifier<NVar<int>> currentNVar = ValueNotifier<NVar<int>>(nvar1);
 
       await tester.pumpWidget(
         TestApp(
           home: ValueListenableBuilder<NVar<int>>(
             valueListenable: currentNVar,
-            builder: (context, nvar, _) => NField<int>(data: nvar, builder: (value) => Text('$value')),
+            builder: (BuildContext context, NVar<int> nvar, Widget? _) => NField<int>(
+              data: nvar,
+              builder: (int value) => Text('$value'),
+            ),
           ),
         ),
       );
@@ -141,26 +147,27 @@ void main() {
       expect(find.text('20'), findsOneWidget);
     });
 
-    testWidgets('supports enabling shouldRebuild for the same NVar', (tester) async {
-      final nvar = NVar<int>(1);
-      final usePredicate = ValueNotifier<bool>(false);
-      final comparisons = <(int, int)>[];
+    testWidgets('supports enabling shouldRebuild for the same NVar', (WidgetTester tester) async {
+      final NVar<int> nvar = NVar<int>(1);
+      final ValueNotifier<bool> usePredicate = ValueNotifier<bool>(false);
+      final List<(int, int)> comparisons = <(int, int)>[];
 
       await tester.pumpWidget(
         TestApp(
           home: ValueListenableBuilder<bool>(
             valueListenable: usePredicate,
             builder:
-                (context, enabled, _) => NField<int>(
+                (BuildContext context, bool enabled, Widget? _) => NField<int>(
                   data: nvar,
                   shouldRebuild:
                       enabled
-                          ? (previous, current) {
+                          ? (int previous, int current) {
                             comparisons.add((previous, current));
+
                             return true;
                           }
                           : null,
-                  builder: (value) => Text('$value'),
+                  builder: (int value) => Text('$value'),
                 ),
           ),
         ),
@@ -175,19 +182,20 @@ void main() {
       expect(comparisons, [(1, 2)]);
     });
 
-    testWidgets('compares with the last rendered value after a skipped update', (tester) async {
-      final nvar = NVar<int>(1);
-      final comparisons = <(int, int)>[];
+    testWidgets('compares with the last rendered value after a skipped update', (WidgetTester tester) async {
+      final NVar<int> nvar = NVar<int>(1);
+      final List<(int, int)> comparisons = <(int, int)>[];
 
       await tester.pumpWidget(
         TestApp(
           home: NField<int>(
             data: nvar,
-            shouldRebuild: (previous, current) {
+            shouldRebuild: (int previous, int current) {
               comparisons.add((previous, current));
+
               return current.isEven;
             },
-            builder: (value) => Text('$value'),
+            builder: (int value) => Text('$value'),
           ),
         ),
       );

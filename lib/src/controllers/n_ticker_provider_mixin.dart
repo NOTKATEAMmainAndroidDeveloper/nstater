@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../ncontroller.dart';
+import 'n_controller.dart';
 
 /// Bridge used by `NState` to apply the surrounding `TickerMode`.
 abstract interface class NControllerTickerProvider {
@@ -25,11 +25,13 @@ mixin NSingleTickerProviderMixin<C extends NController<C>> on NController<C>
       ]);
     }
 
-    final ticker = _NControllerTicker(onTick, debugLabel: kDebugMode ? 'created by $runtimeType' : null);
+    final _NControllerTicker ticker =
+        _NControllerTicker(onTick, debugLabel: kDebugMode ? 'created by $runtimeType' : null);
     ticker
       ..muted = !_tickerModeEnabled
       ..whenDisposed = () => _ticker = null;
     _ticker = ticker;
+
     return ticker;
   }
 
@@ -57,11 +59,11 @@ mixin NTickerProviderMixin<C extends NController<C>> on NController<C>
   @override
   Ticker createTicker(TickerCallback onTick) {
     late final _NControllerTicker ticker;
-    ticker =
-        _NControllerTicker(onTick, debugLabel: kDebugMode ? 'created by $runtimeType' : null)
-          ..muted = !_tickerModeEnabled
-          ..whenDisposed = () => _tickers.remove(ticker);
+    ticker = _NControllerTicker(onTick, debugLabel: kDebugMode ? 'created by $runtimeType' : null)
+      ..muted = !_tickerModeEnabled
+      ..whenDisposed = () => _tickers.remove(ticker);
     _tickers.add(ticker);
+
     return ticker;
   }
 
@@ -69,7 +71,7 @@ mixin NTickerProviderMixin<C extends NController<C>> on NController<C>
   void setTickerModeEnabled({required bool enabled}) {
     _tickerModeEnabled = enabled;
 
-    for (final ticker in _tickers) {
+    for (final _NControllerTicker ticker in _tickers) {
       ticker.muted = !enabled;
     }
   }
@@ -77,7 +79,7 @@ mixin NTickerProviderMixin<C extends NController<C>> on NController<C>
   @override
   @mustCallSuper
   void dispose() {
-    for (final ticker in _tickers.toList(growable: false)) {
+    for (final _NControllerTicker ticker in _tickers.toList(growable: false)) {
       ticker.dispose();
     }
 

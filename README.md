@@ -25,7 +25,7 @@
 Requires Flutter 3.41.0 or later and Dart 3.11.0 or later within Dart 3.
 
 ```sh
-flutter pub add nstater:^1.0.2
+flutter pub add nstater:^1.1.0
 ```
 
 ---
@@ -48,7 +48,7 @@ Attach the application context builder once at the application root:
 ```dart
 MaterialApp(
   builder: N.contextBuilder,
-  navigatorKey: N.navigation.navigatorKey,
+  navigatorKey: N.navigation.config.navigatorKey,
   home: const HomePage(),
 );
 ```
@@ -64,7 +64,7 @@ Attach the global navigator key once at the application root:
 
 ```dart
 MaterialApp(
-  navigatorKey: N.navigation.navigatorKey,
+  navigatorKey: N.navigation.config.navigatorKey,
   home: const HomePage(),
 );
 ```
@@ -106,12 +106,38 @@ await N.navigation.off<void, void>(
     reverseDuration: Duration(milliseconds: 400),
     curve: Curves.easeOutCubic,
     reverseCurve: Curves.easeInCubic,
-    opacityBegin: 0,
-    scaleBegin: 0.92,
-    offsetBegin: Offset(0, 0.08),
+    primary: NRouteEffects(
+      opacity: (begin: 0, end: 1),
+      scale: (begin: 0.92, end: 1),
+      offset: (begin: Offset(0, 0.08), end: Offset.zero),
+    ),
   ),
 );
 ```
+
+Use secondary ranges to animate a route while another route covers it. Configure
+them on the route that will be covered:
+
+```dart
+const transition = NRouteAnimation.custom(
+  secondarySnapshotMode: NRouteSnapshotMode.duringTransition,
+  primary: NRouteEffects(offset: (begin: Offset(1, 0), end: Offset.zero)),
+  secondary: NRouteEffects(
+    opacity: (begin: 1, end: 0.85),
+    scale: (begin: 1, end: 0.94),
+    offset: (begin: Offset.zero, end: Offset(-0.04, 0)),
+  ),
+);
+```
+
+Use `NRouteSnapshotMode.duringTransition` to capture a separate snapshot for
+each direction of the secondary transition. The default mode is `disabled`.
+Flutter falls back to painting the live route if it contains a platform view.
+
+Use `secondarySnapshotMode: NRouteSnapshotMode.whileCovered` on a route with
+`maintainState: true` to hold its snapshot while the next route is open and
+reuse it on the way back. The snapshot is released when the reverse transition
+finishes.
 
 For complete control, pass a Flutter `RouteTransitionsBuilder`:
 
@@ -147,9 +173,55 @@ await N.navigation.toRoute<void>(
 Flutter API requires one. Calling a navigation operation before attaching the
 key throws a descriptive `StateError`.
 
-For a nested navigator, attach the key returned by
-`N.navigation.navigatorAdditionalKey('settings')` to its `Navigator`. Pass
-`key: 'settings'` to navigation calls targeting that navigator.
+Use `forKey()` to get a navigation facade bound to a nested navigator:
+
+```dart
+final settingsNav = N.navigation.forKey('settings');
+
+// Use settingsNav.config.navigatorKey as the key of the nested Navigator.
+if (settingsNav.isReady) {
+  settingsNav.to<void>(() => const SettingsDetailsPage());
+}
+```
+
+Calling `forKey('settings')` again returns the same facade. Its `context` and
+`isReady` refer to the nested navigator. It shares the key returned by
+`navigatorAdditionalKey('settings')` and used by navigation calls with
+`key: 'settings'`.
+
+Set `config.defaultAnimation` on a navigator to reuse a transition:
+
+```dart
+N.navigation.config.defaultAnimation = NRouteAnimation.fadeScale;
+settingsNav.config.defaultAnimation = NRouteAnimation.slideFromRight;
+settingsNav.to<void>(() => const SettingsDetailsPage());
+```
+
+`to()`, `off()`, and `offAll()` use the call's explicit `animation` first,
+then the target navigator's default, an inherited default, or fade. Set
+`config.defaultAnimation` to `null` to inherit again. A supplied `duration` overrides
+both transition durations. Named routes and `toRoute()` use their own transitions.
+
+To allow a covered route to discard its widget tree, pass
+`animation: const NRouteAnimation.custom(maintainState: false)` to `to()`, `off()`,
+or `offAll()`. In versions before 1.1.0, `maintainState` was an argument on those methods.
+
+### Bottom sheets
+
+Attach `navigation.config.observer` to the corresponding Flutter navigator's
+`observers` list to enable background effects.
+
+```dart
+await N.navigation.bottomSheet<void>(
+  () => const DetailsPanel(),
+  bgAnimation: NBottomSheetBackground.blurAndDim,
+);
+```
+
+The effect applies to the route immediately below the sheet, including another
+NStater sheet. For a home page, named route, or other Flutter route built
+outside NStater's page helpers, wrap the page in `NRouteBackground` using the
+same navigation facade. This also applies to a replacement page beneath an open sheet.
 
 ### `N.services`
 

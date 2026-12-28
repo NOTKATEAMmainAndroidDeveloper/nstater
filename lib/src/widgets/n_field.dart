@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'nvar.dart';
+import '../reactive/n_var.dart';
 
 /// [NField] is a widget that listens to an [NVar] and rebuilds only when the value actually changes
 class NField<T> extends StatelessWidget {
@@ -41,18 +41,14 @@ class _NFieldElement<T> extends StatelessElement {
 
   @override
   void update(StatelessWidget newWidget) {
-    final oldWidget = _widget;
+    final NField<T> oldWidget = _widget;
 
-    if (oldWidget.data != (newWidget as NField<T>).data) {
-      oldWidget.data.removeListener(_listener);
-    }
+    if (oldWidget.data != (newWidget as NField<T>).data) oldWidget.data.removeListener(_listener);
 
     super.update(newWidget);
     _previousValue = _widget.data.value;
 
-    if (oldWidget.data != _widget.data) {
-      _widget.data.addListener(_listener);
-    }
+    if (oldWidget.data != _widget.data) _widget.data.addListener(_listener);
   }
 
   @override
@@ -65,7 +61,7 @@ class _NFieldElement<T> extends StatelessElement {
   void _listener(T newValue) {
     if (!mounted) return;
 
-    final shouldUpdate = _widget.shouldRebuild?.call(_previousValue, newValue) ?? true;
+    final bool shouldUpdate = _widget.shouldRebuild?.call(_previousValue, newValue) ?? true;
 
     if (!shouldUpdate) return;
 

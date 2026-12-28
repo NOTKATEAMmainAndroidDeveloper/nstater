@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import 'n_disposable.dart';
-import 'n_service.dart';
+import '../interfaces/n_disposable.dart';
+import '../services/n_service_mixin.dart';
 
 /// Base controller
 abstract class NController<T extends NController<T>> with NServiceMixin implements NDisposable {
@@ -34,9 +34,11 @@ abstract class NController<T extends NController<T>> with NServiceMixin implemen
       return;
     }
 
-    final snapshot = List<void Function()>.from(_listeners);
-    for (final listener in snapshot) {
+    final List<void Function()> snapshot = List<void Function()>.from(_listeners);
+
+    for (final void Function() listener in snapshot) {
       if (_disposed) break;
+
       if (!_listeners.contains(listener)) continue;
 
       try {
