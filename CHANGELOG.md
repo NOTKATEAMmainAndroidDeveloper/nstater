@@ -1,3 +1,12 @@
+## 1.1.1
+
+- Build modal bottom sheets with Flutter's widgets library so they also work in
+  a `WidgetsApp`.
+- Make the modal barrier transparent by default while retaining tap-to-dismiss.
+  Use `bgAnimation: NBottomSheetBackground.dim` to animate dimming on the covered route.
+  Pass `barrierColor: const Color(0x8A000000)` to restore the previous barrier tint.
+- Add an optional `barrierLabel` for the dismiss action so apps can localize it.
+
 ## 1.1.0
 
 - Group primary and secondary opacity, scale, and offset ranges in `NRouteEffects`.
@@ -14,14 +23,14 @@
 - Deprecate `navigatorAdditionalKey()` in favor of `forKey(key).config.navigatorKey`.
   The deprecated method will be removed after version 1.3.0.
 
+## 1.0.2
+
+- Add the [NStater Wiki](https://github.com/NOTKATEAMmainAndroidDeveloper/nstater/wiki) with a quick start and guides for state, controllers, services, and navigation.
+
 ## 1.0.1
 
 - Forward `NVarCombiner.isEqual` directly to `NVar` through a super parameter.
 - Enable recommended Dart lints alongside the existing Flutter lints.
-
-## 1.0.2
-
-- Add the [NStater Wiki](https://github.com/NOTKATEAMmainAndroidDeveloper/nstater/wiki) with a quick start and guides for state, controllers, services, and navigation.
 
 ## 1.0.0
 

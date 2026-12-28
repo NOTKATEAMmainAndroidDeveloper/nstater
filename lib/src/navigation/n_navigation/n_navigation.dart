@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart' show MaterialLocalizations;
 import 'package:flutter/widgets.dart';
 
 import '../n_route_animation/n_bottom_sheet_animation.dart';
@@ -136,6 +135,10 @@ class NNavigation {
   Future<T?> toRoute<T extends Object?>(Route<T> route, {dynamic key}) => _state(key).push<T>(route);
 
   /// Pushes a modal bottom sheet and returns the result passed when it closes.
+  ///
+  /// The modal barrier is transparent by default. Set [barrierColor] to tint
+  /// the barrier, or use [bgAnimation] to dim the covered route.
+  /// Supply a localized [barrierLabel] for the accessibility dismiss action.
   Future<T?> bottomSheet<T extends Object?>(
     Widget Function() page, {
     NBottomSheetAnimation? animation,
@@ -144,6 +147,8 @@ class NNavigation {
     NRouteSnapshotMode? snapshotMode,
     double? maxHeight,
     bool isScrollControlled = false,
+    String barrierLabel = 'Dismiss',
+    Color barrierColor = const Color(0x00000000),
     RouteSettings? settings,
     dynamic key,
   }) {
@@ -157,10 +162,8 @@ class NNavigation {
     final NBottomSheetRoute<T> route = NBottomSheetRoute<T>(
       builder: (BuildContext _) => page(),
       routeAnimation: animation ?? navigation._effectiveBottomSheetAnimation,
-      barrierLabel: Localizations.of<MaterialLocalizations>(
-        navigator.context,
-        MaterialLocalizations,
-      )?.modalBarrierDismissLabel,
+      barrierLabel: barrierLabel,
+      barrierColor: barrierColor,
       dragAnimation: dragAnimation,
       bgAnimation: bgAnimation,
       snapshotMode: snapshotMode,

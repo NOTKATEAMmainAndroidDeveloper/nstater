@@ -5,6 +5,7 @@ class TestApp extends WidgetsApp {
     super.key,
     super.home,
     super.navigatorKey,
+    super.navigatorObservers,
     super.builder,
     super.locale,
     super.supportedLocales,
