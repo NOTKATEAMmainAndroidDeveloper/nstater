@@ -112,13 +112,12 @@ void main() {
         TestApp(
           home: NState<CounterController>(
             create: () => CounterController(),
-            builder:
-                (CounterController controller) => Column(
-                  children: [
-                    Text('${controller.count}'),
-                    GestureDetector(onTap: controller.increment, child: const Text('Increment')),
-                  ],
-                ),
+            builder: (CounterController controller) => Column(
+              children: [
+                Text('${controller.count}'),
+                GestureDetector(onTap: controller.increment, child: const Text('Increment')),
+              ],
+            ),
           ),
         ),
       );

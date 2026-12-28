@@ -20,10 +20,11 @@ Future<void> main() async {
       navigatorKey: N.navigation.config.navigatorKey,
       navigatorObservers: [N.navigation.config.observer],
       builder: N.contextBuilder,
-      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
-        settings: settings,
-        pageBuilder: (context, _, _) => builder(context),
-      ),
+      pageRouteBuilder:
+          <T>(settings, builder) => PageRouteBuilder<T>(
+            settings: settings,
+            pageBuilder: (context, _, _) => builder(context),
+          ),
       home: const _ExampleIndex(),
     ),
   );
@@ -37,10 +38,19 @@ class _ExampleIndex extends StatelessWidget {
     title: 'NStater Examples',
     children: [
       DemoButton('Counter', () => N.navigation.to<void>(CounterScreen.new)),
-      DemoButton('State and rebuilds', () => N.navigation.to<void>(DerivedStateScreen.new)),
-      DemoButton('Controllers and lifecycle', () => N.navigation.to<void>(LifecycleScreen.new)),
+      DemoButton(
+        'State and rebuilds',
+        () => N.navigation.to<void>(DerivedStateScreen.new),
+      ),
+      DemoButton(
+        'Controllers and lifecycle',
+        () => N.navigation.to<void>(LifecycleScreen.new),
+      ),
       DemoButton('Services', () => N.navigation.to<void>(ServicesScreen.new)),
-      DemoButton('Navigation', () => N.navigation.to<void>(NavigationScreen.new)),
+      DemoButton(
+        'Navigation',
+        () => N.navigation.to<void>(NavigationScreen.new),
+      ),
     ],
   );
 }

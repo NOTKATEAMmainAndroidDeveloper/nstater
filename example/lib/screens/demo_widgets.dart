@@ -5,7 +5,12 @@ class DemoPage extends StatelessWidget {
   final List<Widget> children;
   final VoidCallback? back;
 
-  const DemoPage({required this.title, required this.children, this.back, super.key});
+  const DemoPage({
+    required this.title,
+    required this.children,
+    this.back,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) => ColoredBox(
@@ -18,12 +23,25 @@ class DemoPage extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             children: [
               if (back case final callback?) ...[
-                Align(alignment: AlignmentDirectional.centerStart, child: DemoButton('All examples', callback)),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: DemoButton('All examples', callback),
+                ),
                 const SizedBox(height: 18),
               ],
-              Text(title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 20),
-              for (final child in children) Padding(padding: const EdgeInsets.only(bottom: 12), child: child),
+              for (final child in children)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: child,
+                ),
             ],
           ),
         ),
@@ -48,7 +66,13 @@ class DemoButton extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        child: Text(label, style: const TextStyle(color: Color(0xFF38266F), fontWeight: FontWeight.w600)),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: Color(0xFF38266F),
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     ),
   );

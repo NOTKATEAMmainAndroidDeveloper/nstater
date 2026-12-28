@@ -9,7 +9,11 @@ void main() {
     testWidgets('renders initial value', (WidgetTester tester) async {
       final NVar<int> nvar = NVar<int>(42);
 
-      await tester.pumpWidget(TestApp(home: NField<int>(data: nvar, builder: (int value) => Text('$value'))));
+      await tester.pumpWidget(
+        TestApp(
+          home: NField<int>(data: nvar, builder: (int value) => Text('$value')),
+        ),
+      );
 
       expect(find.text('42'), findsOneWidget);
     });
@@ -17,7 +21,11 @@ void main() {
     testWidgets('rebuilds when value changes', (WidgetTester tester) async {
       final NVar<int> nvar = NVar<int>(0);
 
-      await tester.pumpWidget(TestApp(home: NField<int>(data: nvar, builder: (int value) => Text('$value'))));
+      await tester.pumpWidget(
+        TestApp(
+          home: NField<int>(data: nvar, builder: (int value) => Text('$value')),
+        ),
+      );
 
       expect(find.text('0'), findsOneWidget);
 
@@ -120,10 +128,8 @@ void main() {
         TestApp(
           home: ValueListenableBuilder<NVar<int>>(
             valueListenable: currentNVar,
-            builder: (BuildContext context, NVar<int> nvar, Widget? _) => NField<int>(
-              data: nvar,
-              builder: (int value) => Text('$value'),
-            ),
+            builder: (BuildContext context, NVar<int> nvar, Widget? _) =>
+                NField<int>(data: nvar, builder: (int value) => Text('$value')),
           ),
         ),
       );
@@ -156,19 +162,17 @@ void main() {
         TestApp(
           home: ValueListenableBuilder<bool>(
             valueListenable: usePredicate,
-            builder:
-                (BuildContext context, bool enabled, Widget? _) => NField<int>(
-                  data: nvar,
-                  shouldRebuild:
-                      enabled
-                          ? (int previous, int current) {
-                            comparisons.add((previous, current));
+            builder: (BuildContext context, bool enabled, Widget? _) => NField<int>(
+              data: nvar,
+              shouldRebuild: enabled
+                  ? (int previous, int current) {
+                      comparisons.add((previous, current));
 
-                            return true;
-                          }
-                          : null,
-                  builder: (int value) => Text('$value'),
-                ),
+                      return true;
+                    }
+                  : null,
+              builder: (int value) => Text('$value'),
+            ),
           ),
         ),
       );

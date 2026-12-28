@@ -5,7 +5,10 @@ import 'demo_widgets.dart';
 
 Future<void> registerDemoServices() async {
   await N.services.register(const _Greeting('Hello from the default service.'));
-  await N.services.register(const _Greeting('Hello from the named service.'), name: 'alternate');
+  await N.services.register(
+    const _Greeting('Hello from the named service.'),
+    name: 'alternate',
+  );
 }
 
 class _Greeting {
@@ -20,15 +23,19 @@ class ServicesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => NState<_ServicesController>(
     create: _ServicesController.new,
-    builder: (controller) => DemoPage(
-      title: 'Services',
-      back: () => N.navigation.back<void>(),
-      children: [
-        NField(data: controller.message, builder: (value) => Text(value)),
-        DemoButton('Use default service', () => controller.select()),
-        DemoButton('Use named service', () => controller.select(name: 'alternate')),
-      ],
-    ),
+    builder:
+        (controller) => DemoPage(
+          title: 'Services',
+          back: () => N.navigation.back<void>(),
+          children: [
+            NField(data: controller.message, builder: (value) => Text(value)),
+            DemoButton('Use default service', () => controller.select()),
+            DemoButton(
+              'Use named service',
+              () => controller.select(name: 'alternate'),
+            ),
+          ],
+        ),
   );
 }
 

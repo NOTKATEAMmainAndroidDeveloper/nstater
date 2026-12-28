@@ -25,8 +25,10 @@ mixin NSingleTickerProviderMixin<C extends NController<C>> on NController<C>
       ]);
     }
 
-    final _NControllerTicker ticker =
-        _NControllerTicker(onTick, debugLabel: kDebugMode ? 'created by $runtimeType' : null);
+    final _NControllerTicker ticker = _NControllerTicker(
+      onTick,
+      debugLabel: kDebugMode ? 'created by $runtimeType' : null,
+    );
     ticker
       ..muted = !_tickerModeEnabled
       ..whenDisposed = () => _ticker = null;

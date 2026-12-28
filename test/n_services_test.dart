@@ -69,10 +69,10 @@ void main() {
       expect(first.disposed, true);
       expect(second.disposed, false);
       expect(services.get<TestService>(), same(second));
-      expect(
-        events.map((NServiceEvent event) => event.type),
-        [NServiceEventType.registered, NServiceEventType.replaced],
-      );
+      expect(events.map((NServiceEvent event) => event.type), [
+        NServiceEventType.registered,
+        NServiceEventType.replaced,
+      ]);
       await subscription.cancel();
     });
 
@@ -133,8 +133,9 @@ void main() {
       final TestService first = TestService(1);
       await services.register<TestService>(first);
 
-      final Future<TestService> registration =
-          services.registerAsync<TestService>(() async => throw Exception('creation failed'));
+      final Future<TestService> registration = services.registerAsync<TestService>(
+        () async => throw Exception('creation failed'),
+      );
 
       await expectLater(registration, throwsException);
       expect(first.disposed, false);

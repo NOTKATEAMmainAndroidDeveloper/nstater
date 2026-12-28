@@ -6,11 +6,8 @@ import 'n_route_animation.dart';
 import 'n_route_effects.dart';
 
 /// Builds the appearance of the page under a sheet from its animation progress.
-typedef NBottomSheetBackgroundBuilder = Widget Function(
-  BuildContext context,
-  Animation<double> animation,
-  Widget child,
-);
+typedef NBottomSheetBackgroundBuilder =
+    Widget Function(BuildContext context, Animation<double> animation, Widget child);
 
 /// Describes how a bottom sheet itself transitions.
 class NBottomSheetAnimation {
@@ -32,15 +29,20 @@ class NBottomSheetAnimation {
 
   /// Shows and dismisses the sheet immediately.
   static const NBottomSheetAnimation none = NBottomSheetAnimation._preset(NRouteAnimation.none);
+
   /// Slides the sheet in from the bottom.
   static const NBottomSheetAnimation slideFromBottom = NBottomSheetAnimation._preset(NRouteAnimation.slideFromBottom);
+
   /// Fades the sheet in and out.
   static const NBottomSheetAnimation fade = NBottomSheetAnimation._preset(NRouteAnimation.fade);
+
   /// Fades and scales the sheet.
   static const NBottomSheetAnimation fadeScale = NBottomSheetAnimation._preset(NRouteAnimation.fadeScale);
+
   /// Moves the sheet linearly with a vertical drag.
-  static const NBottomSheetAnimation dragFromBottom =
-      NBottomSheetAnimation.custom(transitionsBuilder: _buildDragFromBottom);
+  static const NBottomSheetAnimation dragFromBottom = NBottomSheetAnimation.custom(
+    transitionsBuilder: _buildDragFromBottom,
+  );
 
   static Widget _buildDragFromBottom(
     BuildContext context,
@@ -112,10 +114,7 @@ class NBottomSheetBackground {
 
   /// Scales, lifts, and rounds the background for an iOS-style presentation.
   static const NBottomSheetBackground ios = NBottomSheetBackground.custom(
-    effects: NRouteEffects(
-      scale: (begin: 1, end: 0.94),
-      offset: (begin: Offset.zero, end: Offset(0, -0.02)),
-    ),
+    effects: NRouteEffects(scale: (begin: 1, end: 0.94), offset: (begin: Offset.zero, end: Offset(0, -0.02))),
     cornerRadius: (begin: 0, end: 24),
     curve: Curves.easeOutCubic,
     reverseCurve: Curves.easeOutCubic,
@@ -124,17 +123,23 @@ class NBottomSheetBackground {
   /// The background opacity, scale, offset, and other visual effects.
   final NRouteEffects effects;
   final ({double begin, double end})? _blurSigma;
+
   /// The initial and final blur sigma, with the explicit override applied.
   ({double begin, double end}) get blurSigma => _blurSigma ?? effects.blurSigma;
   final ({Color begin, Color end})? _overlayColor;
+
   /// The initial and final overlay color, with the explicit override applied.
   ({Color begin, Color end}) get overlayColor => _overlayColor ?? effects.overlayColor;
+
   /// The initial and final corner radius in logical pixels.
   final ({double begin, double end}) cornerRadius;
+
   /// The curve applied while the sheet opens.
   final Curve curve;
+
   /// The curve applied while the sheet closes.
   final Curve reverseCurve;
+
   /// An optional builder that replaces the configured background effects.
   final NBottomSheetBackgroundBuilder? transitionsBuilder;
 
@@ -163,9 +168,7 @@ class NBottomSheetBackground {
         children: [
           result,
           Positioned.fill(
-            child: IgnorePointer(
-              child: ColoredBox(color: Color.lerp(overlayColor.begin, overlayColor.end, progress)!),
-            ),
+            child: IgnorePointer(child: ColoredBox(color: Color.lerp(overlayColor.begin, overlayColor.end, progress)!)),
           ),
         ],
       );
@@ -177,10 +180,7 @@ class NBottomSheetBackground {
     }
 
     if (effects.scale.begin != 1 || effects.scale.end != 1) {
-      result = Transform.scale(
-        scale: lerpDouble(effects.scale.begin, effects.scale.end, progress)!,
-        child: result,
-      );
+      result = Transform.scale(scale: lerpDouble(effects.scale.begin, effects.scale.end, progress)!, child: result);
     }
 
     if (effects.offset.begin != Offset.zero || effects.offset.end != Offset.zero) {

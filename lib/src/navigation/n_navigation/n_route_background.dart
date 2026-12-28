@@ -8,12 +8,7 @@ import 'n_navigation.dart';
 /// Enables NStater bottom sheet background effects for the enclosing route.
 class NRouteBackground extends StatelessWidget {
   /// Wraps a page in the bottom sheet background effects.
-  const NRouteBackground({
-    required this.child,
-    this.navigation,
-    this.animation = NRouteAnimation.none,
-    super.key,
-  });
+  const NRouteBackground({required this.child, this.navigation, this.animation = NRouteAnimation.none, super.key});
 
   /// The page to display below the sheet.
   final Widget child;
