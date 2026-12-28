@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../n_route_animation/n_bottom_sheet_animation.dart';
 import '../n_route_animation/n_route_animation.dart';
 
 /// A modal bottom sheet with configurable transitions.
 class NBottomSheetRoute<T> extends PopupRoute<T> {
+  static const double _closeProgress = 0.5;
+  static const double _dismissVelocity = 700;
+
   /// Creates a bottom sheet route with its opening and drag transitions.
   NBottomSheetRoute({
     required this.builder,
@@ -12,6 +15,7 @@ class NBottomSheetRoute<T> extends PopupRoute<T> {
     required this.dragAnimation,
     required this.maxHeight,
     required this.barrierLabel,
+    this.barrierColor = const Color(0x00000000),
     this.bgAnimation,
     this.snapshotMode,
     this.wrapBackground,
@@ -60,7 +64,7 @@ class NBottomSheetRoute<T> extends PopupRoute<T> {
   final String? barrierLabel;
 
   @override
-  Color get barrierColor => Colors.black54;
+  final Color barrierColor;
 
   @override
   bool get barrierDismissible => true;
@@ -71,26 +75,74 @@ class NBottomSheetRoute<T> extends PopupRoute<T> {
   @override
   Duration get reverseTransitionDuration => routeAnimation.reverseDuration;
 
+  void _startDrag(DragStartDetails _) {
+    final AnimationController? progress = controller;
+
+    if (!isCurrent || progress == null || progress.status == AnimationStatus.reverse) return;
+
+    _dragging = true;
+    progress.stop();
+
+    if (_useDragAnimation) return;
+
+    _useDragAnimation = true;
+    changedInternalState();
+  }
+
+  void _updateDrag(DragUpdateDetails details) {
+    final AnimationController? progress = controller;
+    final double? height = _sheetKey.currentContext?.size?.height;
+
+    if (!_dragging || progress == null || height == null || height <= 0) return;
+
+    progress.value -= (details.primaryDelta ?? details.delta.dy) / height;
+  }
+
+  void _finishDrag(double velocity, {bool cancelled = false}) {
+    if (!_dragging) return;
+
+    _dragging = false;
+    final AnimationController? progress = controller;
+
+    if (progress == null || progress.status == AnimationStatus.reverse) return;
+
+    final bool dismiss = !cancelled && (velocity > _dismissVelocity || progress.value < _closeProgress);
+
+    if (dismiss && isCurrent) {
+      _dismiss();
+    } else {
+      progress.forward();
+      _handleAnimationStatus(progress.status);
+    }
+  }
+
+  void _dismiss() {
+    if (isCurrent) navigator?.pop();
+  }
+
+  bool _onScrollableExtent(DraggableScrollableNotification notification) {
+    if (notification.extent == notification.minExtent && notification.shouldCloseOnMinExtent) _dismiss();
+
+    return false;
+  }
+
   @override
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
-    final BottomSheet sheet = BottomSheet(
-      animationController: controller,
-      onDragStart: (DragStartDetails _) {
-        _dragging = true;
-
-        if (_useDragAnimation) return;
-
-        _useDragAnimation = true;
-        changedInternalState();
-      },
-      onDragEnd: (DragEndDetails _, {required bool isClosing}) {
-        _dragging = false;
-        _handleAnimationStatus(animation.status);
-      },
-      onClosing: () {
-        if (isCurrent) navigator?.pop();
-      },
-      builder: builder,
+    final Color surface = MediaQuery.platformBrightnessOf(context) == Brightness.dark
+        ? const Color(0xFF1C1B1F)
+        : const Color(0xFFFFFFFF);
+    final Widget sheet = NotificationListener<DraggableScrollableNotification>(
+      onNotification: _onScrollableExtent,
+      child: Listener(
+        onPointerCancel: (PointerCancelEvent _) => _finishDrag(0, cancelled: true),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onVerticalDragStart: _startDrag,
+          onVerticalDragUpdate: _updateDrag,
+          onVerticalDragEnd: (DragEndDetails details) => _finishDrag(details.primaryVelocity ?? 0),
+          child: ColoredBox(color: surface, child: Builder(builder: builder)),
+        ),
+      ),
     );
 
     return wrapBackground?.call(sheet) ?? sheet;

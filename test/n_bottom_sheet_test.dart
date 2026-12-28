@@ -1,20 +1,22 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nstater/nstater.dart';
+
+import 'test_app.dart';
 
 const ValueKey<String> _sheet = ValueKey<String>('sheet');
 const ValueKey<String> _background = ValueKey<String>('background');
 const ValueKey<String> _nested = ValueKey<String>('nested');
 
 Future<void> _mount(WidgetTester tester, NNavigation navigation, {bool observe = true}) =>
-    tester.pumpWidget(MaterialApp(
+    tester.pumpWidget(TestApp(
       navigatorKey: navigation.navigatorKey,
       navigatorObservers: [if (observe) navigation.config.observer],
       home: NRouteBackground(
         navigation: navigation,
-        child: const Scaffold(body: Center(child: Text('home'))),
+        child: const Center(child: Text('home')),
       ),
     ));
 
@@ -35,15 +37,15 @@ void main() {
     final StreamSubscription<NNavigationEvent> subscription = navigation.observer.events.listen(received.add);
     addTearDown(subscription.cancel);
 
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(
       navigatorKey: navigation.navigatorKey,
       navigatorObservers: [navigation.config.observer],
       home: Navigator(
         key: nested.navigatorKey,
         observers: [nested.config.observer],
-        onGenerateRoute: (RouteSettings settings) => MaterialPageRoute<void>(
+        onGenerateRoute: (RouteSettings settings) => PageRouteBuilder<void>(
           settings: settings,
-          builder: (BuildContext _) => const Text('nested'),
+          pageBuilder: (BuildContext _, Animation<double> _, Animation<double> _) => const Text('nested'),
         ),
       ),
     ));
@@ -62,17 +64,17 @@ void main() {
     await _mount(tester, navigation);
     final NavigatorState state = navigation.navigatorKey.currentState!;
     final Route<dynamic> root = navigation.observer.routes.single;
-    final MaterialPageRoute<void> first = MaterialPageRoute<void>(
+    final PageRouteBuilder<void> first = PageRouteBuilder<void>(
       settings: const RouteSettings(name: '/first'),
-      builder: (BuildContext _) => const Text('first'),
+      pageBuilder: (BuildContext _, Animation<double> _, Animation<double> _) => const Text('first'),
     );
-    final MaterialPageRoute<void> second = MaterialPageRoute<void>(
+    final PageRouteBuilder<void> second = PageRouteBuilder<void>(
       settings: const RouteSettings(name: '/second'),
-      builder: (BuildContext _) => const Text('second'),
+      pageBuilder: (BuildContext _, Animation<double> _, Animation<double> _) => const Text('second'),
     );
-    final MaterialPageRoute<void> third = MaterialPageRoute<void>(
+    final PageRouteBuilder<void> third = PageRouteBuilder<void>(
       settings: const RouteSettings(name: '/third'),
-      builder: (BuildContext _) => const Text('third'),
+      pageBuilder: (BuildContext _, Animation<double> _, Animation<double> _) => const Text('third'),
     );
     unawaited(state.push(first));
     await tester.pumpAndSettle();
@@ -143,7 +145,7 @@ void main() {
       final NNavigation navigation = NNavigation();
       await _mount(tester, navigation);
       expect(() => navigation.bottomSheet<void>(_content, maxHeight: invalid), throwsArgumentError);
-      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byKey(_sheet), findsNothing);
     });
   }
 
@@ -182,7 +184,7 @@ void main() {
       final NNavigation navigation = NNavigation();
       await _mount(tester, navigation);
       unawaited(navigation.to<void>(
-        () => const Scaffold(body: Text('lower')),
+        () => const Text('lower'),
         animation: const NRouteAnimation.custom(secondarySnapshotMode: NRouteSnapshotMode.whileCovered),
       ));
       await tester.pumpAndSettle();
@@ -195,9 +197,10 @@ void main() {
   testWidgets('dialog does not turn on the bottom sheet snapshot path', (WidgetTester tester) async {
     final NNavigation navigation = NNavigation();
     await _mount(tester, navigation);
-    unawaited(showDialog<void>(
+    unawaited(showGeneralDialog<void>(
       context: tester.element(find.text('home')),
-      builder: (BuildContext _) => const AlertDialog(content: Text('dialog')),
+      pageBuilder: (BuildContext _, Animation<double> _, Animation<double> _) =>
+          const Center(child: Text('dialog')),
     ));
     await tester.pumpAndSettle();
     expect(find.text('dialog'), findsOneWidget);
@@ -248,10 +251,10 @@ void main() {
 
     navigation.navigatorKey.currentState!.replace(
       oldRoute: home,
-      newRoute: MaterialPageRoute<void>(
-        builder: (BuildContext _) => NRouteBackground(
+      newRoute: PageRouteBuilder<void>(
+        pageBuilder: (BuildContext _, Animation<double> _, Animation<double> _) => NRouteBackground(
           navigation: navigation,
-          child: const Scaffold(body: Center(child: Text('replacement'))),
+          child: const Center(child: Text('replacement')),
         ),
       ),
     );
@@ -330,6 +333,53 @@ void main() {
     expect(tester.getTopLeft(sheet), start);
   });
 
+  testWidgets('cancelling a drag restores the sheet without closing it', (WidgetTester tester) async {
+    final NNavigation navigation = NNavigation();
+    await _mount(tester, navigation);
+    unawaited(navigation.bottomSheet<void>(_content));
+    await tester.pumpAndSettle();
+    final Finder sheet = find.byKey(_sheet);
+    final Offset start = tester.getTopLeft(sheet);
+    final TestGesture gesture = await tester.startGesture(tester.getCenter(sheet));
+    await gesture.moveBy(const Offset(0, 25));
+    await gesture.moveBy(const Offset(0, 210));
+    await tester.pump();
+    expect(tester.getTopLeft(sheet).dy, greaterThan(start.dy));
+
+    await gesture.cancel();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(sheet), start);
+  });
+
+  testWidgets('the transparent barrier exposes its label and dismisses on tap', (
+    WidgetTester tester,
+  ) async {
+    final NNavigation navigation = NNavigation();
+    await _mount(tester, navigation);
+    final Future<void> result = navigation.bottomSheet<void>(_content, barrierLabel: 'Close details');
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) => widget is ModalBarrier && widget.semanticsLabel == 'Close details' && widget.color == null,
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tapAt(const Offset(25, 25));
+    await tester.pumpAndSettle();
+    await result;
+    expect(find.byKey(_sheet), findsNothing);
+  });
+
+  testWidgets('the sheet can use a custom barrier color', (WidgetTester tester) async {
+    final NNavigation navigation = NNavigation();
+    await _mount(tester, navigation);
+    const Color color = Color(0x66003366);
+    unawaited(navigation.bottomSheet<void>(_content, barrierColor: color));
+    await tester.pumpAndSettle();
+    expect(find.byWidgetPredicate((Widget widget) => widget is ModalBarrier && widget.color == color), findsOneWidget);
+  });
+
   for (final (String label, NBottomSheetBackground preset, Type wrapper) in <(String, NBottomSheetBackground, Type)>[
     ('blur', NBottomSheetBackground.blur, ImageFiltered),
     ('scale', NBottomSheetBackground.scaleDown, Transform),
@@ -398,7 +448,7 @@ void main() {
     await tester.dragFrom(tester.getCenter(find.byKey(_sheet)), const Offset(0, 270));
     await tester.pumpAndSettle();
     expect(await result, isNull);
-    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byKey(_sheet), findsNothing);
     expect(navigation.observer.bottomSheetFor(background), isNull);
     expect(_activeSnapshots, findsNothing);
   });
@@ -407,7 +457,7 @@ void main() {
     final NNavigation navigation = NNavigation();
     await _mount(tester, navigation);
     unawaited(navigation.to<void>(
-      () => const Scaffold(body: Text('lower')),
+      () => const Text('lower'),
       animation: const NRouteAnimation.custom(
         secondary: NRouteEffects(
           blurSigma: (begin: 0, end: 8),

@@ -25,7 +25,7 @@
 Requires Flutter 3.41.0 or later and Dart 3.11.0 or later within Dart 3.
 
 ```sh
-flutter pub add nstater:^1.1.0
+flutter pub add nstater:^1.1.1
 ```
 
 ---
@@ -207,6 +207,14 @@ To allow a covered route to discard its widget tree, pass
 or `offAll()`. In versions before 1.1.0, `maintainState` was an argument on those methods.
 
 ### Bottom sheets
+
+Bottom sheets work in a `WidgetsApp` and use a light or dark surface based on
+the surrounding `MediaQuery`. To localize the modal barrier's dismiss action,
+pass `barrierLabel` to `bottomSheet()`. Its default is `Dismiss`.
+
+The modal barrier is transparent by default and still dismisses the sheet
+when tapped. Use `bgAnimation: NBottomSheetBackground.dim` to animate dimming
+on the covered route, or pass `barrierColor` to tint the modal barrier.
 
 Attach `navigation.config.observer` to the corresponding Flutter navigator's
 `observers` list to enable background effects.
