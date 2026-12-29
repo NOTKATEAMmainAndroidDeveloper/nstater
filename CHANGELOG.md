@@ -1,3 +1,10 @@
+## 1.1.3
+
+- Let bottom sheet builders control the sheet's surface. Wrap the content in a
+  `Container` to set its background color, corner radius, or margin.
+- Clamp edge sampling when blurring route and bottom sheet backgrounds to avoid
+  a translucent fringe.
+
 ## 1.1.2
 
 - Lint fix

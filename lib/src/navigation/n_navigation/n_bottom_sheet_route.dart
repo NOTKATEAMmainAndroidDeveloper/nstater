@@ -134,9 +134,6 @@ class NBottomSheetRoute<T> extends PopupRoute<T> {
 
   @override
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
-    final Color surface = MediaQuery.platformBrightnessOf(context) == Brightness.dark
-        ? const Color(0xFF1C1B1F)
-        : const Color(0xFFFFFFFF);
     final Widget sheet = NotificationListener<DraggableScrollableNotification>(
       onNotification: _onScrollableExtent,
       child: Listener(
@@ -146,10 +143,7 @@ class NBottomSheetRoute<T> extends PopupRoute<T> {
           onVerticalDragStart: _startDrag,
           onVerticalDragUpdate: _updateDrag,
           onVerticalDragEnd: (DragEndDetails details) => _finishDrag(details.primaryVelocity ?? 0),
-          child: ColoredBox(
-            color: surface,
-            child: Builder(builder: builder),
-          ),
+          child: Builder(builder: builder),
         ),
       ),
     );
