@@ -285,7 +285,7 @@ class NRouteAnimation {
                 )!.clamp(0.0, double.infinity);
                 filtered = ImageFiltered(
                   enabled: sigma > 0,
-                  imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                  imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.clamp),
                   child: filtered,
                 );
               }

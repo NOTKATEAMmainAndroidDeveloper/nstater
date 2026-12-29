@@ -25,7 +25,7 @@
 Requires Flutter 3.41.0 or later and Dart 3.11.0 or later within Dart 3.
 
 ```sh
-flutter pub add nstater:^1.1.1
+flutter pub add nstater:^1.1.3
 ```
 
 ---
@@ -208,8 +208,9 @@ or `offAll()`. In versions before 1.1.0, `maintainState` was an argument on thos
 
 ### Bottom sheets
 
-Bottom sheets work in a `WidgetsApp` and use a light or dark surface based on
-the surrounding `MediaQuery`. To localize the modal barrier's dismiss action,
+Bottom sheets work in a `WidgetsApp`. Return a `Container` from the sheet
+builder to set its background color, corner radius, or margin.
+To localize the modal barrier's dismiss action,
 pass `barrierLabel` to `bottomSheet()`. Its default is `Dismiss`.
 
 The modal barrier is transparent by default and still dismisses the sheet
